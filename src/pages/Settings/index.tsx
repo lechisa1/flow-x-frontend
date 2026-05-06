@@ -9,7 +9,7 @@ export default function Settings() {
           <p className="text-sm text-slate-500">Manage and view your settings details here.</p>
         </div>
         <button className="bg-[#1E3A8A] hover:bg-[#142a63] text-white px-5 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-blue-900/10">
-          + Create New
+          + Create New 
         </button>
       </div>
 
