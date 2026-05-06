@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Search, UserPlus } from 'lucide-react';
 import { mockContacts } from './mockData';
 import { getAvatar } from './avatarHelper';
@@ -6,14 +6,41 @@ import { getAvatar } from './avatarHelper';
 interface CreateGroupModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // This matches the onConfirm call in CommunicationView
   onConfirm: (groupData: { name: string; description: string; members: string[] }) => void;
+  // Added initialData to resolve the TypeScript error
+  initialData?: any; 
 }
 
-const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ isOpen, onClose, onConfirm }) => {
+const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ 
+  isOpen, 
+  onClose, 
+  onConfirm, 
+  initialData 
+}) => {
   const [groupName, setGroupName] = useState('');
   const [description, setDescription] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
+
+  // Sync state when initialData changes or modal opens
+  useEffect(() => {
+    if (isOpen) {
+      if (initialData) {
+        // We are EDITING
+        setGroupName(initialData.name || '');
+        setDescription(initialData.description || '');
+        // If your contact data stores members, map them here. 
+        // Defaulting to empty array if not present.
+        setSelectedMemberIds(initialData.members || []);
+      } else {
+        // We are CREATING NEW
+        setGroupName('');
+        setDescription('');
+        setSelectedMemberIds([]);
+      }
+    }
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -31,17 +58,12 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ isOpen, onClose, on
   const handleCreate = () => {
     if (!groupName.trim()) return alert("Please enter a group name");
     
-    // Pass data to CommunicationView
     onConfirm({
       name: groupName,
       description,
       members: selectedMemberIds
     });
 
-    // Reset local state
-    setGroupName('');
-    setDescription('');
-    setSelectedMemberIds([]);
     onClose();
   };
 
@@ -49,7 +71,9 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ isOpen, onClose, on
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white w-[500px] rounded-[30px] overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
         <div className="bg-[#1A3673] px-8 py-5 flex justify-between items-center">
-          <h2 className="text-white text-xl font-semibold">Create Chat Group</h2>
+          <h2 className="text-white text-xl font-semibold">
+            {initialData ? 'Edit Chat Group' : 'Create Chat Group'}
+          </h2>
           <button onClick={onClose} className="text-white hover:opacity-70">
             <X size={24} className="border-2 border-white rounded-full p-0.5" />
           </button>
@@ -101,11 +125,22 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ isOpen, onClose, on
           <div className="flex flex-wrap items-center gap-4">
             {selectedMemberIds.map(id => (
               <div key={id} className="relative w-16 h-16">
-                <img src={getAvatar(mockContacts.find(m => m.id === id)?.name || '')} className="w-full h-full rounded-2xl object-cover shadow-sm" alt="" />
-                <button onClick={() => toggleMember(id)} className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 border-2 border-white"><X size={10} strokeWidth={4} /></button>
+                <img 
+                  src={getAvatar(mockContacts.find(m => m.id === id)?.name || '')} 
+                  className="w-full h-full rounded-2xl object-cover shadow-sm" 
+                  alt="" 
+                />
+                <button 
+                  onClick={() => toggleMember(id)} 
+                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 border-2 border-white"
+                >
+                  <X size={10} strokeWidth={4} />
+                </button>
               </div>
             ))}
-            <div className="w-16 h-16 bg-[#1A3673] rounded-2xl flex items-center justify-center text-white"><UserPlus size={24} /></div>
+            <div className="w-16 h-16 bg-[#1A3673] rounded-2xl flex items-center justify-center text-white">
+              <UserPlus size={24} />
+            </div>
           </div>
 
           <div>
@@ -119,8 +154,12 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({ isOpen, onClose, on
           </div>
 
           <div className="flex justify-end gap-4 pt-2">
-            <button onClick={onClose} className="px-8 py-3 bg-[#C0C4CC] text-gray-700 font-bold rounded-xl">Cancel</button>
-            <button onClick={handleCreate} className="px-8 py-3 bg-[#1A3673] text-white font-bold rounded-xl shadow-lg">Create</button>
+            <button onClick={onClose} className="px-8 py-3 bg-[#C0C4CC] text-gray-700 font-bold rounded-xl">
+              Cancel
+            </button>
+            <button onClick={handleCreate} className="px-8 py-3 bg-[#1A3673] text-white font-bold rounded-xl shadow-lg">
+              {initialData ? 'Update' : 'Create'}
+            </button>
           </div>
         </div>
       </div>

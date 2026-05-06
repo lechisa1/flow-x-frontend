@@ -1,10 +1,15 @@
 /**
- * Generates consistent avatars based on name and type.
+ * Generates a consistent avatar URL based on a name string.
+ * Uses DiceBear for individuals and UI-Avatars for groups.
  */
-export const getAvatar = (name: string, isGroup = false) => {
-  const seed = encodeURIComponent(name);
+export const getAvatar = (name: string, isGroup: boolean = false): string => {
+  const encodedName = encodeURIComponent(name || 'User');
+  
   if (isGroup) {
-    return `https://ui-avatars.com/api/?name=${seed}&background=1A3673&color=fff&bold=true`;
+    // Solid color background with initials for groups
+    return `https://ui-avatars.com/api/?name=${encodedName}&background=1A3673&color=fff&bold=true`;
   }
-  return `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
+
+  // Stylish illustrated avatars for individuals
+  return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodedName}`;
 };

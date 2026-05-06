@@ -10,4 +10,5 @@
 /* Add this to ensure the body is the right color */
 body {
   background-color: var(--color-dashboard-bg);
+  font-family: nexa, sans-serif;
 }
