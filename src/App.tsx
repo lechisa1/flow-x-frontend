@@ -42,6 +42,7 @@ function App() {
           <Route path="/users" element={<Users />} />
           <Route path="/roles" element={<Roles />} />
           <Route path="/data" element={<Data />} />
+          <Route path="/data/:baseDataKey" element={<Data />} />
           <Route path="/settings" element={<Settings />} />
 
           {/* Root Redirect */}
