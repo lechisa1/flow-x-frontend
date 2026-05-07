@@ -25,7 +25,7 @@ export default function DataTable<T>({
     <div className="space-y-4">
       <div className="rounded-xl overflow-hidden border border-slate-100 bg-white">
         <table className="w-full text-left">
-          <thead className="bg-[#1E3A8A] text-white">
+          <thead className="bg-[var(--color-primary)] text-white">
             <tr>
               {columns.map((col, i) => (
                 <th key={i} className="p-4 text-sm font-bold">{col.header}</th>
@@ -63,7 +63,7 @@ export default function DataTable<T>({
             key={n} 
             onClick={() => onPageChange(n)}
             className={`w-8 h-8 rounded-md text-sm font-bold transition-all ${
-              n === currentPage ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+              n === currentPage ? 'bg-[var(--color-primary)] text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             {n}

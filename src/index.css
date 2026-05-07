@@ -1,14 +1,32 @@
-@import "tailwindcss";
+/* NOTE:
+   This project currently relies on Tailwind via CDN (see `public/index.html`).
+   Tailwind directives like `@theme` / `@layer` are NOT guaranteed to be processed in that setup,
+   so we define tokens as plain CSS variables for reliability.
+*/
 
-@theme {
-  --color-primary-blue: #143481;
-  --color-brand-orange: #F59E0B;
+:root {
+  /* Design tokens */
+  --color-primary: #143481;
+  --color-secondary: #F59E0B;
+
+  /* Backwards-compatible aliases (existing code may reference these) */
+  --color-primary-blue: var(--color-primary);
+  --color-brand-orange: var(--color-secondary);
+
   --color-fill-gray: #F2F2F2;
-  --color-dashboard-bg: #F8FAFC; /* This is the secret for the "pop" */
+  --color-dashboard-bg: #F8FAFC;
+
+  --font-body: "Nexa", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-title: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 /* Add this to ensure the body is the right color */
 body {
   background-color: var(--color-dashboard-bg);
-  font-family: nexa, sans-serif;
+  font-family: var(--font-body);
 }
+
+/* Utility class without Tailwind processing */
+.font-title {
+  font-family: var(--font-title);
+} 
