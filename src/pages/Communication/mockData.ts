@@ -1,15 +1,17 @@
 export const mockContacts = [
-  { id: 'g1', name: 'Project Alpha Team', type: 'group', role: '' },
-  { id: 'u1', name: 'Solomon Abebe', type: 'individual', role: 'Director' },
-  { id: 'u2', name: 'Almaz Ayana', type: 'individual', role: 'Expert' },
-  { id: 'u3', name: 'Bekele Debele', type: 'individual', role: 'Expert' },
+  { id: 'g1', name: 'All Experts', type: 'group', role: '', memberCount: 400 },
+  { id: 'g2', name: 'Project Alpha Team', type: 'group', role: '', memberCount: 15 },
+  { id: 'u1', name: 'Solomon Abebe', type: 'individual', role: 'Director', email: 'SolomonAbebe.aai@gov.et' },
+  { id: 'u2', name: 'Eshetu Lema', type: 'individual', role: 'Expert', email: 'eshetu.lema@gov.et' },
+  { id: 'u3', name: 'Chefona Temesgen', type: 'individual', role: 'Expert', email: 'chefona.temesgen@gov.et' },
+  { id: 'u4', name: 'Hana Tefera', type: 'individual', role: 'Expert', email: 'hana.tefera@gov.et' },
 ];
 
 export const mockUploadedFiles = [
-  { name: 'UI_Design_v1.pdf', type: 'pdf' },
-  { name: 'Project_Specs.docx', type: 'docx' },
-  { name: 'Market_Research.pdf', type: 'pdf' },
-  { name: 'Budget_Draft.docx', type: 'docx' },
-  { name: 'Timeline.pdf', type: 'pdf' },
-  { name: 'Meeting_Notes.docx', type: 'docx' },
+  { name: 'Noncept Note', type: 'docx', size: '1.2 MB' },
+  { name: 'File 01', type: 'pdf', size: '820 KB' },
+  { name: 'Proposal', type: 'docx', size: '1.5 MB' },
+  { name: 'System structure and design', type: 'docx', size: '2.1 MB' },
+  { name: 'Process visualization', type: 'jpg', size: '980 KB' },
+  { name: 'File 01', type: 'jpg', size: '450 KB' },
 ];

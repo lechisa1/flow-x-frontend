@@ -13,13 +13,20 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="flex h-screen bg-[#F1F5F9] overflow-hidden">
+      {/* SIDEBAR NAVIGATION */}
       <Sidebar isOpen={isSidebarOpen} />
-      <div className="flex-1 flex flex-col min-w-0">
+      
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* TOP NAVIGATION HEADER */}
         <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
-        <main className="p-8 flex-1 overflow-x-hidden">
+        
+        {/* MAIN CONTENT AREA - Padding removed to allow components to hit edges as per Figma */}
+        <main className="flex-1 overflow-hidden relative">
           <Outlet />
         </main>
+
+       
       </div>
     </div>
   );

@@ -20,57 +20,56 @@ const chartData = [
 ];
 
 export default function Dashboard() {
-  // 1. State for dynamic data
   const [stats, setStats] = useState({
-    unread: "00",
-    activeTasks: "00",
-    totalUsers: 0
+    unread: "06",
+    activeTasks: "06",
+    totalUsers: 1000
   });
 
-  // 2. Fix ESLint by using useEffect and setStats
   useEffect(() => {
-    // Simulating an API data fetch
-    const loadDashboardData = () => {
-      setTimeout(() => {
-        setStats({
-          unread: "06",
-          activeTasks: "12",
-          totalUsers: 1250
-        });
-      }, 800); // Small delay to feel realistic
-    };
-
-    loadDashboardData();
-  }, []); // Runs once on mount
+    setStats({
+      unread: "06",
+      activeTasks: "06",
+      totalUsers: 1000
+    });
+  }, []);
 
   return (
-    <div className="space-y-6 bg-[#F8FAFC] min-h-screen p-6">
+    <div className="space-y-6 bg-[#F8FAFC] min-h-screen p-6 font-sans">
       <header className="mb-6">
         <h1 className="text-[28px] font-bold text-[#143481]">Dashboard</h1>
         <p className="text-slate-400 text-sm font-medium -mt-1">Welcome back to EAII Connect</p>
       </header>
 
       <div className="grid grid-cols-12 gap-6">
+        
         {/* LEFT COLUMN: SERVICES */}
-        <div className="col-span-12 lg:col-span-3 bg-[#143481] rounded-[32px] p-6 text-white relative overflow-hidden flex flex-col min-h-[400px]">
-          <div className="relative z-10">
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-bold">Services</h2>
-              <button className="bg-white/10 px-3 py-1 rounded-lg text-[10px] border border-white/20 flex items-center gap-1">
-                Export <ChevronDown size={12} />
+        <div className="col-span-12 lg:col-span-3 relative mb-32 lg:mb-0"> 
+          <div className="bg-[#143481] rounded-[24px] p-8 text-white h-[260px] relative overflow-hidden shadow-lg">
+            <div className="relative z-10 flex justify-between items-start">
+              <h2 className="text-2xl font-semibold tracking-tight">Services</h2>
+              <button className="bg-white/10 px-4 py-1.5 rounded-lg text-sm border border-white/20 flex items-center gap-2 hover:bg-white/20 transition-colors">
+                Export <ChevronDown size={16} />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <ServiceButton label="Message" icon={MessageSquare} />
+            
+            <div className="absolute bottom-0 left-0 w-full opacity-30 pointer-events-none">
+              <svg viewBox="0 0 500 150" preserveAspectRatio="none" className="w-full h-24">
+                <path 
+                  fill="white" 
+                  d="M0,80 C100,20 200,140 300,80 C400,20 500,100 500,100 L500,150 L0,150 Z"
+                ></path>
+              </svg>
+            </div>
+          </div>
+
+          <div className="absolute top-[160px] left-1/2 -translate-x-1/2 z-20 w-full flex justify-center px-4">
+            <div className="grid grid-cols-2 gap-4">
+              <ServiceButton label="Message" icon={MessageSquare} isDouble={true} />
               <ServiceButton label="Task" icon={Hash} />
               <ServiceButton label="Forum" icon={Bell} />
               <ServiceButton label="Resource" icon={Users} />
             </div>
-          </div>
-          <div className="absolute bottom-0 left-0 w-full opacity-20">
-            <svg viewBox="0 0 500 150" preserveAspectRatio="none" className="w-full h-32">
-              <path fill="white" d="M0,80 C150,150 350,0 500,80 L500,150 L0,150 Z"></path>
-            </svg>
           </div>
         </div>
 
@@ -85,11 +84,10 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-12 gap-6">
-            {/* Area Chart */}
-            <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm relative">
+            <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
               <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-700">User Growth</h3>
+                  <h3 className="font-bold text-slate-700">Total Users</h3>
                   <HelpCircle size={14} className="text-slate-300" />
                 </div>
                 <div className="flex items-center gap-4">
@@ -121,7 +119,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Donut Chart */}
             <div className="col-span-12 lg:col-span-4 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="font-bold text-slate-700">Total Users</h3>
@@ -135,12 +132,12 @@ export default function Dashboard() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-2xl font-black text-slate-800">{stats.totalUsers}</span>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase">Registered</span>
+                  <span className="text-[8px] font-bold text-slate-400 uppercase">Total Users</span>
                 </div>
               </div>
               <div className="space-y-3">
-                <LegendItem color="bg-[#F59E0B]" label="Managerial Level" val="30 users" />
-                <LegendItem color="bg-[#143481]" label="Experts" val="950 users" />
+                <LegendItem color="bg-[#F59E0B]" label="Manageria; Level" val="30 users" />
+                <LegendItem color="bg-[#143481]" label="Experts" val="950 Users" />
                 <LegendItem color="bg-slate-100" label="Other" val="20 user" />
               </div>
             </div>
@@ -148,7 +145,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* BOTTOM ROW: TASKS & NOTICES */}
       <div className="grid grid-cols-12 gap-6 mt-6">
         <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] p-8 border border-slate-100 shadow-sm overflow-x-auto">
           <div className="flex justify-between items-center mb-6">
@@ -163,7 +159,6 @@ export default function Dashboard() {
               <tr className="text-[10px] font-black text-slate-300 uppercase tracking-widest border-b border-slate-50">
                 <th className="pb-4">Task</th>
                 <th className="pb-4">Assigned By</th>
-                <th className="pb-4">Assigned to</th>
                 <th className="pb-4 text-center">Due Date</th>
                 <th className="pb-4 text-center">Priority</th>
                 <th className="pb-4 text-center">Status</th>
@@ -171,9 +166,10 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody className="text-xs">
-              <TaskRow name="Review AI Model Performance" author="Dr. Abebe Kebede" role="Deputy Director general" dept="Research" date="Apr 8, 2026" prio="Medium" status="In Progress" />
-              <TaskRow name="Update Documentation" author="Dr. Ashenafi Girma" role="Director general" dept="Development" date="Apr 10, 2026" prio="High" status="To Do" />
-              <TaskRow name="Prepare Quarterly Report" author="Samson K." role="Planning Director" dept="Planning" date="Apr 12, 2026" prio="Medium" status="In Progress" />
+              <TaskRow name="Review AI Model Performance" author="Dr. Abebe Kebede" role="Deputy Director" date="Apr 8, 2026" prio="Medium" status="In Progress" />
+              <TaskRow name="Update Documentation" author="Dr. Ashenafi Girma" role="Director general" date="Apr 10, 2026" prio="High" status="To Do" />
+              <TaskRow name="Prepare Quarterly Report" author="Samson K." role="Planning Director" date="Apr 12, 2026" prio="Medium" status="In Progress" />
+              <TaskRow name="Security Audit" author="Dr. Abebe Kebede" role="Deputy Director" date="Apr 6, 2026" prio="Urgent" status="To Do" />
             </tbody>
           </table>
         </div>
@@ -181,8 +177,8 @@ export default function Dashboard() {
         <div className="col-span-12 lg:col-span-4 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
           <h3 className="font-bold text-slate-700 mb-6">Latest Notices</h3>
           <div className="space-y-4">
-            <NoticeCard title="System Maintenance" tag="Urgent" color="bg-red-600" text="Scheduled system maintenance on April 10, 2026 from 2:00 AM to 4:00 AM." time="Posted 2 hours ago" bg="bg-red-50" />
-            <NoticeCard title="New AI Policy Guidelines" tag="Info" color="bg-[#143481]" text="Updated AI development and deployment guidelines are now available." time="Posted 2 hours ago" bg="bg-blue-50" />
+            <NoticeCard title="System Maintenance" tag="Urgent" color="bg-red-600" text="Maintenance on April 10, 2:00 AM." time="Posted 2 hours ago" bg="bg-red-50" />
+            <NoticeCard title="New AI Policy" tag="Info" color="bg-[#143481]" text="Updated guidelines available." time="Posted 2 hours ago" bg="bg-blue-50" />
           </div>
         </div>
       </div>
@@ -190,12 +186,48 @@ export default function Dashboard() {
   );
 }
 
-/* HELPER COMPONENTS */
-function ServiceButton({ label, icon: Icon }: any) {
+function ServiceButton({ label, icon: Icon, isDouble }: any) {
   return (
-    <div className="bg-[#F59E0B] rounded-2xl p-4 flex flex-col items-center justify-center gap-2 shadow-lg hover:scale-105 transition-transform cursor-pointer">
-      <div className="bg-white/20 p-2 rounded-xl"><Icon size={20} /></div>
-      <span className="text-[10px] font-black uppercase tracking-wider">{label}</span>
+    <div 
+      className="flex flex-col items-start justify-between p-5 shadow-xl hover:translate-y-[-4px] transition-all cursor-pointer"
+      style={{
+        width: '145px',
+        height: '120px',
+        backgroundColor: '#F7941D',
+        borderRadius: '12px',
+      }}
+    >
+      <div 
+        className="bg-white rounded-full flex items-center justify-center shadow-sm"
+        style={{ width: '42px', height: '42px' }}
+      >
+        {isDouble ? (
+          <div className="relative w-6 h-6">
+            {/* Top-Left Icon */}
+            <Icon 
+              size={15} 
+              strokeWidth={2} 
+              fill="#143481"
+              className="absolute top-0 left-0"
+              style={{ color: '#143481' }} 
+            />
+            {/* Bottom-Right Icon - positioned so they do not overlap or touch */}
+            <Icon 
+              size={15} 
+              strokeWidth={2} 
+              fill="#143481"
+              className="absolute bottom-0 right-0"
+              style={{ color: '#143481' }} 
+            />
+          </div>
+        ) : (
+          <Icon size={20} strokeWidth={2.5} fill="#143481" style={{ color: '#143481' }} />
+        )}
+      </div>
+
+      <span className="text-[16px] font-semibold text-white tracking-tight">
+        {label}
+      </span>
     </div>
   );
 }
@@ -219,7 +251,6 @@ function CustomTooltip({ active, payload }: any) {
   if (active && payload && payload.length) {
     return (
       <div className="bg-white shadow-xl border border-slate-50 px-4 py-2 rounded-xl text-center">
-        <p className="text-[10px] text-slate-400 font-bold uppercase">Value</p>
         <p className="text-xl font-black text-[#143481]">{payload[0].value}</p>
         <div className="w-1.5 h-1.5 bg-[#143481] rounded-full mx-auto mt-1"></div>
       </div>
@@ -228,7 +259,7 @@ function CustomTooltip({ active, payload }: any) {
   return null;
 }
 
-function TaskRow({ name, author, role, dept, date, prio, status }: any) {
+function TaskRow({ name, author, role, date, prio, status }: any) {
   return (
     <tr className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
       <td className="py-4 font-bold text-slate-700">{name}</td>
@@ -236,10 +267,9 @@ function TaskRow({ name, author, role, dept, date, prio, status }: any) {
         <div className="font-bold text-slate-700">{author}</div>
         <div className="text-[9px] text-slate-400">{role}</div>
       </td>
-      <td className="py-4 text-slate-400 font-bold">{dept}</td>
       <td className="py-4 text-center text-slate-400 font-bold">{date}</td>
       <td className="py-4 text-center">
-        <span className={`px-3 py-1 rounded text-[10px] font-black ${prio === 'High' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>{prio}</span>
+        <span className={`px-3 py-1 rounded text-[10px] font-black ${prio === 'Urgent' ? 'bg-red-50 text-red-600' : prio === 'High' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>{prio}</span>
       </td>
       <td className="py-4 text-center">
         <span className={`px-3 py-1 rounded text-[10px] font-black ${status === 'To Do' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>{status}</span>

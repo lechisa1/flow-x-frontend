@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, Eye, Pencil, Trash2, PlusCircle, ChevronDown } from 'lucide-react';
+import { Search, Eye, Pencil, Trash2, PlusCircle, ChevronDown, CheckCircle, AlertCircle } from 'lucide-react';
 import { mockUsers, UserRecord, AVAILABLE_ROLES } from './userData';
 import UserModal from './UserModal';
 import DataTable from '../../components/common/DataTable';
@@ -7,52 +7,59 @@ import DataTable from '../../components/common/DataTable';
 export default function Users() {
   const [users, setUsers] = useState<UserRecord[]>(mockUsers);
   const [searchTerm, setSearchTerm] = useState('');
-  
-  // 1. Added filter states
   const [roleFilter, setRoleFilter] = useState('');
   const [nameFilter, setNameFilter] = useState('');
-  
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserRecord | null>(null);
   
+  // States for Notifications and Overlays
+  const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+
   const itemsPerPage = 5;
 
-  // 2. Updated Filter Logic to include Name and Role dropdowns
+  // Auto-hide toast after 3 seconds
+  useEffect(() => {
+    if (toast) {
+      const timer = setTimeout(() => setToast(null), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
+
+  // Filter Logic
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
       const matchesSearch = 
         user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         user.email.toLowerCase().includes(searchTerm.toLowerCase());
-      
       const matchesRole = roleFilter === '' || user.role === roleFilter;
-      
-      // Name filter looks for exact match or starts-with
       const matchesName = nameFilter === '' || user.name === nameFilter;
-
       return matchesSearch && matchesRole && matchesName;
     });
   }, [users, searchTerm, roleFilter, nameFilter]);
 
-  // Reset to page 1 whenever any filter changes
+  // Reset pagination on filter change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, roleFilter, nameFilter]);
 
-  // Extract unique names for the Name dropdown
   const uniqueNames = useMemo(() => {
     return Array.from(new Set(users.map(u => u.name))).sort();
   }, [users]);
 
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage) || 1;
   const currentTableData = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredUsers.slice(start, start + itemsPerPage);
   }, [currentPage, filteredUsers]);
 
-  const handleDelete = (id: number) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      setUsers(prev => prev.filter(u => u.id !== id));
+  // Action Handlers
+  const confirmDelete = () => {
+    if (deleteConfirmId) {
+      setUsers(prev => prev.filter(u => u.id !== deleteConfirmId));
+      setDeleteConfirmId(null);
+      setToast({ message: "User deleted successfully", type: 'success' });
     }
   };
 
@@ -63,6 +70,7 @@ export default function Users() {
           ? { ...u, ...newData, role: newData.assignedRoles?.[0] || u.role } as UserRecord 
           : u
       ));
+      setToast({ message: "User updated successfully", type: 'success' });
     } else {
       const newUser = { 
         ...newData, 
@@ -71,6 +79,7 @@ export default function Users() {
         permissions: ["Create", "Edit"] 
       } as UserRecord;
       setUsers(prev => [newUser, ...prev]);
+      setToast({ message: "New user created successfully", type: 'success' });
     }
     setIsModalOpen(false);
   };
@@ -106,19 +115,18 @@ export default function Users() {
       render: (user: UserRecord) => (
         <div className="flex gap-4 items-center">
           <Eye 
-            className="w-5 h-5 text-[#1E3A8A] cursor-pointer" 
+            className="w-5 h-5 text-[#1E3A8A] cursor-pointer opacity-70 hover:opacity-100 transition-all" 
             fill="currentColor"
             fillOpacity={0.1}
-            strokeWidth={2}
           />
           <Pencil 
             onClick={() => { setSelectedUser(user); setIsModalOpen(true); }}
-            className="w-4 h-4 text-[#1E3A8A] cursor-pointer hover:opacity-80" 
+            className="w-4 h-4 text-[#1E3A8A] cursor-pointer hover:scale-110 transition-transform" 
             fill="currentColor" 
           />
           <Trash2 
-            onClick={() => handleDelete(user.id)}
-            className="w-5 h-5 text-[#FF4D4D] cursor-pointer hover:opacity-80" 
+            onClick={() => setDeleteConfirmId(user.id)}
+            className="w-5 h-5 text-[#FF4D4D] cursor-pointer hover:scale-110 transition-transform" 
             fill="currentColor" 
           />
         </div>
@@ -127,14 +135,53 @@ export default function Users() {
   ];
 
   return (
-    <div className="p-6 bg-[#F8FAFC] min-h-screen">
+    <div className="p-6 bg-[#F8FAFC] min-h-screen relative">
+      
+      {/* SUCCESS TOAST - FULL PAGE Z-INDEX */}
+      {toast && (
+        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-[10000] animate-in slide-in-from-top duration-300">
+          <div className="bg-[#1E3A8A] text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-white/10">
+            <CheckCircle size={20} className="text-green-400" />
+            <span className="font-medium text-sm">{toast.message}</span>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE MODAL - FULL PAGE Z-INDEX */}
+      {deleteConfirmId && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-[24px] p-8 max-w-sm w-full shadow-2xl animate-in zoom-in duration-200">
+            <div className="flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4">
+                <AlertCircle size={32} />
+              </div>
+              <h3 className="text-xl font-bold text-[#1E3A8A] mb-2">Confirm Delete</h3>
+              <p className="text-sm text-slate-500 mb-8">Are you sure you want to remove this user? This action cannot be undone.</p>
+              <div className="flex gap-3 w-full">
+                <button 
+                  onClick={() => setDeleteConfirmId(null)}
+                  className="flex-1 py-3 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition"
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={confirmDelete}
+                  className="flex-1 py-3 bg-[#FF4D4D] text-white font-bold rounded-xl shadow-lg shadow-red-100 hover:bg-red-600 transition"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* HEADER & FILTERS */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-6">
-        
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <h1 className="text-xl font-bold text-[#1E3A8A]">User Management</h1>
           
           <div className="flex items-center gap-3">
-            {/* Search Input */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input 
@@ -146,7 +193,6 @@ export default function Users() {
               />
             </div>
 
-            {/* Functional Filter Dropdowns */}
             <div className="flex items-center gap-2">
                <div className="relative">
                  <select 
@@ -182,6 +228,7 @@ export default function Users() {
           </div>
         </div>
 
+        {/* DATA TABLE */}
         <DataTable 
           columns={columns} 
           data={currentTableData} 
