@@ -101,7 +101,7 @@ export default function Tasks() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-145px)] rounded-xl">
+    <div className="min-h-[calc(100vh-145px)] rounded-xl m-5">
       {/* ── Header ── */}
       <div className="flex flex-col bg-white p-4 rounded-lg border">
       <div className="flex justify-between items-center pb-4 ">

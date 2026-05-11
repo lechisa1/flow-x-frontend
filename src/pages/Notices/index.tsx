@@ -191,7 +191,7 @@ export default function Notices() {
   }, [search, filter]);
 
   return (
-    <div className="h-[calc(100vh-200px)] rounded-lg">
+    <div className="h-[calc(100vh-200px)] rounded-lg m-5">
       {/* ── Page Header ── */}
       <div className="flex justify-between items-center pb-4">
         <h1 className="text-2xl font-title font-semibold text-[#143481]">Notices</h1>

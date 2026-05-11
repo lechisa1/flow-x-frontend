@@ -5,20 +5,99 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Flow X | EAII</title>
     <style>
+      /* ── Nexa Trial ──────────────────────────────────────────── */
       @font-face {
         font-family: "Nexa";
-        src: url("/fonts/nexa/Nexa-ExtraLight.ttf") format("truetype");
-        font-weight: 200;
-        font-style: normal;
-        font-display: swap;
+        src: url("/fonts/nexa/Nexa-Trial-Thin.otf") format("opentype");
+        font-weight: 100; font-style: normal; font-display: swap;
       }
       @font-face {
         font-family: "Nexa";
-        src: url("/fonts/nexa/Nexa-Heavy.ttf") format("truetype");
-        font-weight: 900;
-        font-style: normal;
-        font-display: swap;
+        src: url("/fonts/nexa/Nexa-Trial-ThinItalic.otf") format("opentype");
+        font-weight: 100; font-style: italic; font-display: swap;
       }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-ExtraLight.otf") format("opentype");
+        font-weight: 200; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-ExtraLightItalic.otf") format("opentype");
+        font-weight: 200; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Light.otf") format("opentype");
+        font-weight: 300; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-LightItalic.otf") format("opentype");
+        font-weight: 300; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Book.otf") format("opentype");
+        font-weight: 350; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-BookItalic.otf") format("opentype");
+        font-weight: 350; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Regular.otf") format("opentype");
+        font-weight: 400; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-RegularItalic.otf") format("opentype");
+        font-weight: 400; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Bold.otf") format("opentype");
+        font-weight: 700; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-BoldItalic.otf") format("opentype");
+        font-weight: 700; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-ExtraBold.otf") format("opentype");
+        font-weight: 800; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-ExtraBoldItalic.otf") format("opentype");
+        font-weight: 800; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Heavy.otf") format("opentype");
+        font-weight: 900; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-HeavyItalic.otf") format("opentype");
+        font-weight: 900; font-style: italic; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-Black.otf") format("opentype");
+        font-weight: 950; font-style: normal; font-display: swap;
+      }
+      @font-face {
+        font-family: "Nexa";
+        src: url("/fonts/nexa/Nexa-Trial-BlackItalic.otf") format("opentype");
+        font-weight: 950; font-style: italic; font-display: swap;
+      }
+
+      /* ── Jost (variable) ─────────────────────────────────────── */
       @font-face {
         font-family: "Jost";
         src: url("/fonts/jost/Jost-VariableFont_wght.ttf") format("truetype");
@@ -29,6 +108,18 @@
     </style>
     <!-- Tailwind CDN for v4 compatibility -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              nexa: ['Nexa', 'sans-serif'],
+              jost: ['Jost', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900">
     <noscript>You need to enable JavaScript to run this app.</noscript>
