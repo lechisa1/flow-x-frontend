@@ -90,7 +90,7 @@ export default function TaskTable({
 
   return (
     <>
-      <div className="space-y-4">
+      <div className="">
         {/* Table Header */}
         <div className="grid grid-cols-[2fr_1fr_1.5fr_1.5fr_auto] gap-4 px-8 py-4 bg-[#143481] rounded-xl text-white font-semibold text-sm">
           <div>Task</div>
@@ -101,9 +101,9 @@ export default function TaskTable({
         </div>
 
         {/* Table Rows */}
-        <div className="space-y-3">
+        <div className="space-y-3 pt-4">
           {tasks.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 text-sm">No tasks found.</div>
+            <div className="text-center  py-16 text-gray-400 text-sm">No tasks found.</div>
           ) : (
             tasks.map((task) => {
               const isFlagged = flaggedIds.has(task.id);
@@ -112,7 +112,7 @@ export default function TaskTable({
                   key={task.id}
                   className={`grid grid-cols-[2fr_1fr_1.5fr_1.5fr_auto] gap-4 px-8 py-5 bg-white rounded-xl transition-all items-center ${
                     isFlagged
-                      ? 'border-2 border-[#143481]/40 shadow-sm'
+                      ? 'border-2 border-[#143481]/40 shadow-xl'
                       : 'border  hover:border-blue-100 drop-shadow-md hover:shadow-md'
                   }`}
                 >
