@@ -1,28 +1,27 @@
+export type ReactionType = 'heart' | 'fire' | 'laugh' | 'thumbsup' | 'surprised' | 'sad';
+export type AccessStatus = 'locked' | 'pending' | 'approved';
+
+export interface Message {
+  id: string;
+  text: string;
+  isMe: boolean;
+  sender?: string;
+  replyTo?: string;
+  reactions: Record<ReactionType, string[]>; 
+}
+
 export interface Contact {
   id: string;
   name: string;
-  type: 'group' | 'individual';
-  subtitle?: string;
-  role?: 'Director' | 'Expert' | 'Admin' | 'Manager';
-  roleColor?: string;
-  lastMessage: string;
-  time: string;
-  avatar?: string;
-  memberCount?: number; // Added this optional property
+  type: 'individual' | 'group'; // Literal types
+  role?: string;
+  memberCount?: number;
+  email?: string;
 }
 
-export interface UserStats {
-  label: string;
-  value: string;
-  trend: string;
-  icon: 'clock' | 'users' | 'briefcase' | 'activity';
-}
-
-export interface ChatMessage {
-  id: string;
-  sender: string;
-  text: string;
-  timestamp: string;
-  isMe: boolean;
-  avatar?: string;
+export interface FileItem {
+  name: string;
+  type: string;
+  size?: string;
+  url?: string;
 }

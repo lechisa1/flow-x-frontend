@@ -3,7 +3,7 @@ import CommunicationView from './CommunicationView';
 
 export default function MessagingModule() {
   return (
-    <div className="flex-1 w-full min-h-0">
+    <div className="w-full h-screen max-h-screen overflow-hidden bg-[#F1F5F9] flex flex-col antialiased">
       <CommunicationView />
     </div>
   );
