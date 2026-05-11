@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Search, LayoutGrid, List, Filter, Lightbulb, Camera, FileText, Users, MessageCircle } from 'lucide-react';
-import ForumPostCard from '../../components/common/ForumPostCard';
+import ForumPostCard from './_components/ForumPostCard';
 
 // Export individual components for routing
-export { default as ForumRequest } from './ForumRequest';
-export { default as ForumRequestForm } from './ForumRequestForm';
-export { default as ForumRequestStatus } from './ForumRequestStatus';
-export { default as ForumPostCreation } from './ForumPostCreation';
+import ForumRequest from './_components/ForumRequestLanding';
+import ForumRequestForm from './_components/ForumRequestForm';
+import ForumRequestStatus from './_components/ForumRequestStatus';
+import ForumPostCreation from './_components/ForumPostCreation';
+
+export { ForumRequest, ForumRequestForm, ForumRequestStatus, ForumPostCreation };
 
 export default function Forum() {
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
