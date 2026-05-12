@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell } from 'lucide-react';
+import { Clock, BookOpen, Calendar, ArrowUp, ArrowDown } from 'lucide-react';
 
 interface StatCardProps {
   label: string;
@@ -12,16 +12,23 @@ interface StatCardProps {
 
 function StatCard({ label, value, trend, trendUp, icon, iconBg }: StatCardProps) {
   return (
-    <div className="bg-white rounded-xl border border-blue-900/30 drop-shadow-md px-5 py-4 flex items-center justify-between gap-3">
-      <div>
-        <div className="text-sm font-semibold text-gray-400 tracking-wide mb-1">{label}</div>
-        <div className="text-2xl font-extrabold text-[#143481] leading-none mb-1">{value}</div>
-        <div className={`flex items-center gap-0.5 text-md font-semibold ${trendUp ? 'text-[#22C55E]' : 'text-[#EF4444]'}`}>
-          <span>{trendUp ? '↑' : '↓'}</span>
-          <span>{trend}</span>
+    <div className="bg-white rounded-xl p-5 flex items-start justify-between shadow-md border relative overflow-hidden group hover:shadow-md transition-shadow">
+      <div className="flex flex-col gap-3">
+        <span className="text-base font-semibold text-gray-500">{label}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-4xl font-bold text-gray-900">{value}</span>
+          <div
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${trendUp ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'
+              }`}
+          >
+            {trendUp ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
+            {trend}
+          </div>
         </div>
       </div>
-      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-none ${iconBg}`}>
+      <div
+        className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg transform group-hover:scale-105 transition-transform ${iconBg}`}
+      >
         {icon}
       </div>
     </div>
@@ -30,39 +37,32 @@ function StatCard({ label, value, trend, trendUp, icon, iconBg }: StatCardProps)
 
 export default function NoticeStats() {
   return (
-    <div className="grid grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-3 gap-5 ">
       <StatCard
-        label="Total Notices"
-        value="09"
-        trend="+12%"
+        label="My Notices"
+        value="3"
+        trend="2 %"
         trendUp
-        icon={<Bell size={22} className="text-white" />}
-        iconBg="bg-[#143481]"
+        icon={<Clock size={24} className="text-white" />}
+        iconBg="bg-[#FF4D4D]"
       />
       <StatCard
-        label="Active Announcements"
-        value="05"
-        trend="+8%"
+        label="Active Notices"
+        value="8"
+        trend="3.2 %"
         trendUp
-        icon={<Bell size={22} className="text-white" />}
-        iconBg="bg-[#22C55E]"
+        icon={<BookOpen size={24} className="text-white" />}
+        iconBg="bg-[#1C3B8B]"
       />
       <StatCard
-        label="Unread Notices"
-        value="02"
-        trend="-25%"
+        label="Total Views"
+        value="12"
+        trend="6 %"
         trendUp={false}
-        icon={<Bell size={22} className="text-white" />}
-        iconBg="bg-[#F97316]"
-      />
-      <StatCard
-        label="High Priority"
-        value="03"
-        trend="-10%"
-        trendUp={false}
-        icon={<Bell size={22} className="text-white" />}
-        iconBg="bg-[#EF4444]"
+        icon={<Calendar size={24} className="text-white" />}
+        iconBg="bg-[#1C3B8B]"
       />
     </div>
   );
 }
+

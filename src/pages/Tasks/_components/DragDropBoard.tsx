@@ -8,7 +8,9 @@ import {
   useSensor,
   useSensors,
   DragOverlay,
-  closestCenter,
+  pointerWithin,
+  rectIntersection,
+  UniqueIdentifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -33,39 +35,48 @@ interface DragDropBoardProps {
 }
 
 const columns = [
-  { id: 'todo', title: 'Todo', status: 'Todo' as const },
-  { id: 'in-progress', title: 'In Progress', status: 'In Progress' as const },
-  { id: 'completed', title: 'Completed', status: 'Completed' as const },
+  { id: 'todo',        title: 'Todo',        status: 'Todo'        as const },
+  { id: 'in-progress', title: 'In Progress',  status: 'In Progress' as const },
+  { id: 'completed',   title: 'Completed',   status: 'Completed'   as const },
 ];
 
-function DroppableColumn({ 
-  column, 
-  children, 
-  tasks 
-}: { 
-  column: typeof columns[0]; 
-  children: React.ReactNode; 
-  tasks: Task[]; 
+const COLUMN_IDS = new Set(columns.map((c) => c.id));
+
+/* ─── Custom collision: pointer-within first, rect-intersection fallback ─── */
+function customCollision(args: Parameters<typeof pointerWithin>[0]) {
+  const hits = pointerWithin(args);
+  if (hits.length > 0) return hits;
+  return rectIntersection(args);
+}
+
+function DroppableColumn({
+  column,
+  children,
+  tasks,
+}: {
+  column: typeof columns[0];
+  children: React.ReactNode;
+  tasks: Task[];
 }) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: column.id,
-  });
+  const { setNodeRef, isOver } = useDroppable({ id: column.id });
 
   return (
     <div className="flex flex-col h-full max-h-[calc(100vh-280px)]">
       <div className="flex items-center justify-between bg-blue-100 p-2 border shadow-sm rounded-lg mb-4 flex-shrink-0">
         <h3 className="font-semibold text-xl font-title text-gray-800">{column.title}</h3>
-        <span className="bg-gray-100 text-gray-600 text-lg font-semibold px-2  py-0 aspect-square h-fit bg-blue-900 text-white rounded-lg">
+        <span className="text-lg font-semibold px-2 py-0 aspect-square h-fit bg-blue-900 text-white rounded-lg">
           {tasks.length}
         </span>
       </div>
-      
-      <div 
+
+      {/* Drop zone — always has a minimum height so it's detectable even when empty */}
+      <div
         ref={setNodeRef}
-        className={`flex-1 rounded-lg p-3 overflow-y-auto transition-colors min-h-0 ${
-          isOver ? 'bg-blue-50 border-2 border-blue-300' : 'bg-gray-100 border'
+        className={`flex-1 rounded-lg p-3 overflow-y-auto transition-all duration-150 min-h-[80px] ${
+          isOver
+            ? 'bg-blue-50 border-2 border-blue-400 shadow-inner'
+            : 'bg-gray-100 border border-gray-200'
         }`}
-        data-column={column.id}
         style={{ maxHeight: 'calc(100vh - 10px)' }}
       >
         {children}
@@ -76,83 +87,90 @@ function DroppableColumn({
 
 export default function DragDropBoard({ tasks, onTasksChange }: DragDropBoardProps) {
   const [activeTask, setActiveTask] = React.useState<Task | null>(null);
-  
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
+      activationConstraint: { distance: 5 },
+    }),
   );
 
-  const getTasksByStatus = (status: Task['status']) => {
-    return tasks.filter(task => task.status === status);
+  const getTasksByStatus = (status: Task['status']) =>
+    tasks.filter((t) => t.status === status);
+
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    setActiveTask(tasks.find((t) => t.id === active.id) ?? null);
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    const { active } = event;
-    const task = tasks.find(t => t.id === active.id);
-    setActiveTask(task || null);
-  };
+  /* Move task to new column in real-time as user drags over it */
+  const handleDragOver = ({ active, over }: DragOverEvent) => {
+    if (!over) return;
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    
-    if (!over) {
-      setActiveTask(null);
-      return;
-    }
+    const activeId = active.id as string;
+    const overId   = over.id   as string;
 
-    const activeTaskId = active.id as string;
-    const overId = over.id as string;
+    const dragged = tasks.find((t) => t.id === activeId);
+    if (!dragged) return;
 
-    const activeTask = tasks.find(t => t.id === activeTaskId);
-    
-    if (!activeTask) {
-      setActiveTask(null);
-      return;
-    }
-
-    // Check if dropping on a column
-    const column = columns.find(col => col.id === overId);
-    
-    if (column) {
-      // Move task to different column
-      const updatedTasks = tasks.map(task => 
-        task.id === activeTaskId 
-          ? { ...task, status: column.status }
-          : task
+    // If hovering directly over a column header drop zone
+    const targetColumn = columns.find((c) => c.id === overId);
+    if (targetColumn && dragged.status !== targetColumn.status) {
+      onTasksChange(
+        tasks.map((t) =>
+          t.id === activeId ? { ...t, status: targetColumn.status } : t,
+        ),
       );
-      onTasksChange(updatedTasks);
-    } else {
-      // Reorder within the same column
-      const activeIndex = tasks.findIndex(t => t.id === activeTaskId);
-      const overIndex = tasks.findIndex(t => t.id === overId);
-      
-      if (activeIndex !== overIndex) {
-        const updatedTasks = arrayMove(tasks, activeIndex, overIndex);
-        onTasksChange(updatedTasks);
-      }
+      return;
     }
 
+    // If hovering over another task — figure out which column it belongs to
+    const overTask = tasks.find((t) => t.id === overId);
+    if (overTask && overTask.status !== dragged.status) {
+      onTasksChange(
+        tasks.map((t) =>
+          t.id === activeId ? { ...t, status: overTask.status } : t,
+        ),
+      );
+    }
+  };
+
+  /* On drop — handle reordering within same column */
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveTask(null);
+    if (!over) return;
+
+    const activeId = active.id as string;
+    const overId   = over.id   as string;
+
+    // If dropped on a column drop zone (not another task), nothing extra needed
+    // (onDragOver already moved it to the right column)
+    if (COLUMN_IDS.has(overId)) return;
+
+    // Reorder within the same column
+    const activeIdx = tasks.findIndex((t) => t.id === activeId);
+    const overIdx   = tasks.findIndex((t) => t.id === overId);
+    if (activeIdx !== -1 && overIdx !== -1 && activeIdx !== overIdx) {
+      onTasksChange(arrayMove(tasks, activeIdx, overIdx));
+    }
   };
 
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={customCollision}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="grid grid-cols-3 gap-6 h-full overflow-hidden" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+      <div
+        className="grid grid-cols-3 gap-6 h-full overflow-hidden"
+        style={{ maxHeight: 'calc(100vh - 280px)' }}
+      >
         {columns.map((column) => {
           const columnTasks = getTasksByStatus(column.status);
-          
           return (
             <DroppableColumn key={column.id} column={column} tasks={columnTasks}>
               <SortableContext
-                items={columnTasks.map(t => t.id)}
+                items={columnTasks.map((t) => t.id)}
                 strategy={verticalListSortingStrategy}
               >
                 <div className="space-y-3">
@@ -165,10 +183,10 @@ export default function DragDropBoard({ tasks, onTasksChange }: DragDropBoardPro
           );
         })}
       </div>
-      
-      <DragOverlay>
+
+      <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
         {activeTask ? (
-          <div className="bg-white rounded-lg border-2 border-blue-500 p-4 shadow-lg rotate-2">
+          <div className="bg-white rounded-lg border-2 border-blue-500 p-4 shadow-xl rotate-1 opacity-95">
             <SortableTask task={activeTask} />
           </div>
         ) : null}
