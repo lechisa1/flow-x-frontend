@@ -58,19 +58,19 @@ export default function Resources() {
   };
 
   return (
-    <div className="-m-8 min-h-[calc(100vh-72px)] bg-[#FBFBFC] animate-in fade-in duration-500">
-      <div className="grid min-h-[calc(100vh-72px)] grid-cols-[minmax(780px,780px)_330px_416px]">
+    <div className="-m 8 min-h-[calc(100vh-72px)] bg-[#FBFBFC] animate-in fade-in duration-500">
+      <div className="grid min-h-[calc(100vh-72px)] grid-cols-[minmax(1100px,1100px)_10px_416px]">
         <section className="pl-[21px] pr-4 pt-[25px]">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="font-title text-[22px] font-semibold leading-6 text-[#143481]">Resource Management</h1>
+              <h1 className="font-title text-[22px] font-semibold leading-6 text-[var(--color-primary)]">Resource Management</h1>
               <p className="mt-1 max-w-[430px] text-[12px] font-normal leading-[17px] text-slate-800">
                 Central public repository • All resources are immediately available to everyone
               </p>
             </div>
             <button
               onClick={() => setIsUploadOpen(true)}
-              className="mr-[-6px] mt-[10px] inline-flex h-[42px] items-center gap-3 rounded-[8px] bg-[#143481] px-[17px] text-[15px] font-bold text-white shadow-[0px_10px_24px_rgba(20,52,129,0.12)] transition-colors hover:opacity-95"
+              className="mr-[-6px] mt-[10px] inline-flex h-[42px] items-center gap-3 rounded-[8px] bg-[var(--color-primary)] px-[17px] text-[15px] font-bold text-white shadow-[0px_10px_24px_rgba(20,52,129,0.12)] transition-colors hover:opacity-95"
             >
               <img src="/icons/upload_icon.png" alt="" className="h-[32px] w-[42px] object-contain" />
               Upload
@@ -87,7 +87,7 @@ export default function Resources() {
                 </span>
               </div>
 
-              <div className="ml-auto -mt-[15px] translate-x-[4px] flex items-center gap-2.5">
+              <div className="ml-auto -mt-[30px] translate-x-[4px] flex items-center gap-2.5">
                 <div className="relative">
                   <input
                     type="text"
@@ -98,18 +98,18 @@ export default function Resources() {
                   />
                   <Search size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 </div>
-                <button className="inline-flex h-[28px] items-center gap-1.5 rounded-[5px] bg-white px-3.5 text-[12px] font-bold text-[#143481] shadow-sm transition-colors hover:bg-slate-50">
+                <button className="inline-flex h-[28px] items-center gap-1.5 rounded-[5px] bg-white px-3.5 text-[12px] font-bold text-[var(--color-primary)] shadow-sm transition-colors hover:bg-slate-50">
                   <img src="/icons/sort_icon .svg" alt="" className="h-[15px] w-[15px] object-contain" />
                   Sort Document
                 </button>
-                <button className="inline-flex h-[28px] items-center gap-2 rounded-[8px] bg-[#143481] px-4 text-[12px] font-bold text-white transition-colors hover:opacity-95">
+                <button className="inline-flex h-[28px] items-center gap-2 rounded-[8px] bg-[var(--color-primary)] px-4 text-[12px] font-bold text-white transition-colors hover:opacity-95">
                   All types
                   <ChevronDown size={12} />
                 </button>
               </div>
             </div>
 
-            <div className="mt-[28px] grid w-[753px] grid-cols-3 gap-x-[18px] gap-y-[18px]">
+            <div className="mt-[28px] grid w-[1060px] grid-cols-3 gap-x-[20px] gap-y-[20px]">
               {filteredResources.map((resource) => (
                 <ResourceCard
                   key={resource.id}
@@ -124,7 +124,7 @@ export default function Resources() {
 
         <div aria-hidden="true" />
 
-        <aside className="min-h-[calc(100vh-72px)] self-stretch pt-[30px] pr-[16px]">
+        <aside className="min-h-[calc(100vh-72px)] self-stretch translate-x-[50px] pt-[30px] pr-[0px]">
           <ResourceDetails resource={selectedResource} />
         </aside>
       </div>
