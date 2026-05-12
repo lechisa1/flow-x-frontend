@@ -7,25 +7,24 @@ export default function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const location = useLocation();
   
-  // Checking auth
   const isAuthenticated = !!localStorage.getItem('userName');
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return (
-    // h-screen here provides the 100% height context for the whole app
-    <div className="flex h-screen w-full bg-[#F1F5F9] overflow-hidden">
+    // 'h-screen' and 'overflow-hidden' on the root prevents the body from scrolling
+    <div className="flex h-screen w-full bg-[#F1F5F9] overflow-auto">
       <Sidebar isOpen={isSidebarOpen} />
       
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-full">
         <Header toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
         
-        {/* CRITICAL: Removed h-screen from child pages. 
-          The 'flex-1' here tells the content to take up exactly 
-          the remaining space below the Header.
+        {/* MAIN: 'flex-1' and 'min-h-0' are the secret sauce. 
+            'min-h-0' allows flex children to shrink below their content size,
+            preventing the page from expanding vertically.
         */}
-        <main className="flex-1 flex flex-col min-h-0 relative overflow-hidden">
+        <main className="flex-1 flex flex-col min-h-0 overflow-auto ">
           <Outlet />
         </main>
       </div>

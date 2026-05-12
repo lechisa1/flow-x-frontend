@@ -11,7 +11,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({ status, onRequest }) => 
   <div className="h-screen w-full bg-[#F8F9FA] flex items-center justify-center p-6">
     <div className="flex flex-col items-center gap-10 animate-in fade-in zoom-in duration-300">
       <div className="flex items-center gap-3">
-        <div className="w-7 h-7 bg-[#F59E0B] rounded-full flex items-center justify-center text-white font-bold shadow-lg">!</div>
+        <div className="w-7 h-7 bg-[#F59E0B] rounded-full flex items-center justify-center text-white font-semibold shadow-lg">!</div>
         <h2 className="text-[#F59E0B] text-2xl font-medium tracking-tight">You don't have messaging access yet.</h2>
       </div>
 

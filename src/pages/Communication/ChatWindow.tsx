@@ -25,7 +25,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             <img src={getAvatar(activeContact?.name || '')} className="w-full h-full object-cover" alt="" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#143481]">{activeContact?.name}</h2>
+            <h2 className="text-sm font-semibold text-[#143481]">{activeContact?.name}</h2>
             <p className="text-[10px] text-gray-400 font-medium">{activeContact?.email || 'No email provided'}</p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       <div className="p-6 border-t border-gray-50">
         {replyingTo && (
           <div className="flex items-center justify-between bg-gray-50 px-4 py-1.5 border-t border-x rounded-t-xl">
-            <span className="text-[10px] font-bold text-[#143481] italic">Replying...</span>
+            <span className="text-[10px] font-semibold text-[#143481] italic">Replying...</span>
             <X size={12} className="cursor-pointer text-gray-400" onClick={() => setReplyingTo(null)} />
           </div>
         )}

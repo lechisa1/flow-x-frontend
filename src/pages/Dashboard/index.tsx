@@ -35,7 +35,7 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="space-y-6 bg-[#F8FAFC] min-h-screen p-6 font-sans">
+    <div className="space-y-6 bg-[#F8FAFC] min-h-screen p-6 font-sans overflow-y-auto">
       <header className="mb-6">
         <h1 className="text-[28px] font-bold text-[#143481]">Dashboard</h1>
         <p className="text-slate-400 text-sm font-medium -mt-1">Welcome back to EAII Connect</p>
@@ -281,7 +281,7 @@ function TaskRow({ name, author, role, date, prio, status }: any) {
 
 function NoticeCard({ title, tag, color, text, time, bg }: any) {
   return (
-    <div className={`${bg} rounded-2xl p-4 space-y-2`}>
+    <div className={`${bg} rounded-2xl p-4 space-y-2 overflow-y-auto custom-scrollbar`}>
       <div className="flex justify-between items-center">
         <h4 className="font-bold text-[#143481] text-xs">{title}</h4>
         <span className={`${color} text-white text-[8px] font-black px-2 py-0.5 rounded-md`}>{tag}</span>
