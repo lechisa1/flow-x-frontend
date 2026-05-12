@@ -53,7 +53,7 @@ export default function ManagerNoticeCard({ notice, onEdit, onDetail }: ManagerN
       </div>
 
       {/* Description */}
-      <p className="text-sn text-gray-900 leading-relaxed">{notice.description}</p>
+      <p className="text-sm text-gray-900 leading-relaxed">{notice.description}</p>
 
 
 
@@ -85,14 +85,14 @@ export default function ManagerNoticeCard({ notice, onEdit, onDetail }: ManagerN
       <div className="flex justify-end items-center gap-2">
         <button
           onClick={() => onEdit?.(notice)}
-          className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#143481] font-medium transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200"
+          className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#143481] font-medium transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-50 border  hover:border-gray-200"
         >
           <Pencil size={13} />
           Edit
         </button>
         <button
           onClick={() => onDetail?.(notice)}
-          className="flex-1 w-fit px-4 bg-[#143481] w-fit text-white text-xs font-semibold py-1.5 rounded-lg hover:bg-[#1a42a8] transition-colors text-center"
+          className="px-8 bg-[#143481] text-white text-sm font-semibold py-2 rounded-lg hover:bg-[#1a42a8] transition-colors text-center"
         >
           Detail
         </button>
