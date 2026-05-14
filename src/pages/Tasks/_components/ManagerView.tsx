@@ -100,7 +100,7 @@ export default function ManagerView() {
               <p className="text-xs text-gray-400 mt-0.5">Drag cards between columns to update status</p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+              <span className="text-xs font-semibold text-gray-400 capitalize tracking-wide">
                 {visibleTasks.length} tasks
               </span>
               <button

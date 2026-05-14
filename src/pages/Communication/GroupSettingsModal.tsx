@@ -42,7 +42,7 @@ const GroupSettingsModal: React.FC<Props> = ({ isOpen, group, onClose, onUpdate 
           </div>
 
           <div className="space-y-2">
-            <label className="text-gray-400 text-xs font-bold uppercase tracking-widest px-1">Group Name</label>
+            <label className="text-gray-400 text-xs font-bold capitalize tracking-widest px-1">Group Name</label>
             <input 
               type="text" 
               value={name}
@@ -52,7 +52,7 @@ const GroupSettingsModal: React.FC<Props> = ({ isOpen, group, onClose, onUpdate 
           </div>
 
           <div className="space-y-4">
-            <label className="text-gray-400 text-xs font-bold uppercase tracking-widest px-1">Members ({memberCount})</label>
+            <label className="text-gray-400 text-xs font-bold capitalize tracking-widest px-1">Members ({memberCount})</label>
             <div className="max-h-[180px] overflow-y-auto space-y-3 custom-scrollbar pr-2">
               {[...Array(memberCount)].map((_, i) => (
                 <div key={i} className="flex items-center justify-between p-3 bg-[#F9FBFF] rounded-2xl">

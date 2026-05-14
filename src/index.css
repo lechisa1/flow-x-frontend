@@ -225,3 +225,13 @@ body {
   background: #D1D5DB;
 }
  
+
+
+@keyframes slideInUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.unread-divider-animate {
+  animation: slideInUp 0.4s ease-out forwards;
+}

@@ -16,7 +16,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({ text, isUser, senderName, avata
           {avatar ? (
             <img src={avatar} alt={senderName} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[#143481] text-white text-xs font-bold">
+            <div className="w-full h-full flex items-center justify-center bg-[#143481] text-white text-xs font-text">
               {senderName?.substring(0, 2).toUpperCase() || 'AI'}
             </div>
           )}

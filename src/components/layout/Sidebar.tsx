@@ -52,7 +52,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             Flow<span className="text-[#F59E0B]">X</span>
           </span>
           {isOpen && (
-            <span className="text-[7px] text-slate-400 uppercase tracking-[0.15em] font-bold leading-tight">
+            <span className="text-[7px] text-slate-400 capitalize tracking-[0.15em] font-bold leading-tight">
               Integrated Internal Communication
             </span>
           )}
@@ -70,7 +70,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           return (
             <React.Fragment key={item.path}>
               {isOpen && isManagementStart && (
-                <div className="pt-4 pb-2 px-4 text-[9px] font-black text-slate-300 uppercase tracking-widest">
+                <div className="pt-4 pb-2 px-4 text-[9px] font-black text-slate-300 capitalize tracking-widest">
                   Administration
                 </div>
               )}
@@ -99,7 +99,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           {isOpen && (
             <div className="flex flex-col">
               <span className="text-sm font-black text-[#143481]">{userName}</span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">System Admin</span>
+              <span className="text-[9px] font-bold text-slate-400 capitalize">System Admin</span>
             </div>
           )}
         </div>

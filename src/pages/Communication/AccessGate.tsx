@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, CheckCircle2 } from 'lucide-react';
-import { AccessStatus } from './types';
+import { AccessStatus } from '../../types/chattypes';
 
 interface AccessGateProps {
   status: AccessStatus;
