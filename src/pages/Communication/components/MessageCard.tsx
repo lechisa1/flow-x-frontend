@@ -15,9 +15,10 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
-  // Find current user data for avatar fallback (u2 is 'me')
+  // u2 is the current user ID ('me')
   const me = USER_DATA.find(u => u.id === 'u2');
   const displayAvatar = msg.isMe ? me?.avatar : msg.avatar;
+  const messageDate = new Date(msg.timestamp);
 
   const toggleAudio = () => {
     if (audioRef.current) {
@@ -33,7 +34,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
   const emojis = ['👍', '❤️', '🔥', '😂', '😮', '🙏'];
 
   return (
-    <div className={`flex flex-col ${msg.isMe ? 'items-end' : 'items-start'} group/card font-jost`}>
+    <div className={`flex flex-col ${msg.isMe ? 'items-end' : 'items-start'} group/card font-jost mb-4`}>
       <div className={`flex items-start gap-3 max-w-[85%] sm:max-w-[75%] ${msg.isMe ? 'flex-row-reverse' : 'flex-row'}`}>
         
         {/* Avatar */}
@@ -63,7 +64,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
               </div>
             )}
 
-            {/* Voice Message Content */}
+            {/* Voice Message */}
             {msg.voiceUrl && (
               <div className={`flex items-center gap-3 min-w-[220px] p-2 rounded-2xl ${msg.isMe ? 'bg-black/5' : 'bg-slate-50'}`}>
                 <button 
@@ -89,14 +90,14 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
               </div>
             )}
 
-            {/* Text Content */}
+            {/* Text */}
             {msg.text && (
               <div className="text-[15px] leading-relaxed font-text whitespace-pre-wrap">
                 {msg.text}
               </div>
             )}
             
-            {/* File Content */}
+            {/* File */}
             {msg.file && (
               <div className="mt-2 min-w-[240px]">
                 <FileCard 
@@ -107,19 +108,8 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
               </div>
             )}
 
-            {/* Read Status (Rendered for "Me" messages) */}
-            {msg.isMe && (
-              <div className="absolute -bottom-1 -left-6 flex items-center justify-center">
-                {msg.isRead ? (
-                  <CheckCheck size={14} className="text-[#143481]" />
-                ) : (
-                  <Check size={14} className="text-slate-300" />
-                )}
-              </div>
-            )}
-
-            {/* Hover Action Menu (Reply & React) */}
-            <div className={`absolute top-0 ${msg.isMe ? '-left-20' : '-right-20'} opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center bg-white shadow-lg border border-slate-100 rounded-full p-1 z-30`}>
+            {/* Hover Action Menu */}
+            <div className={`absolute top-0 ${msg.isMe ? '-left-20' : '-right-20'} opacity-0 group-hover/card:opacity-100 transition-all duration-200 flex items-center bg-white shadow-lg border border-slate-100 rounded-full p-1 z-30`}>
               <button 
                 onClick={() => onReply(msg)} 
                 className="p-2 hover:bg-slate-50 rounded-full text-slate-400 hover:text-[#143481]"
@@ -152,7 +142,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
               </div>
             </div>
 
-            {/* Reactions Display Overlay */}
+            {/* Reactions Overlay */}
             {msg.reactions && msg.reactions.length > 0 && (
               <div className={`flex flex-wrap gap-1 absolute -bottom-4 ${msg.isMe ? 'right-0' : 'left-0'} z-10`}>
                 {msg.reactions.map((r, i) => (
@@ -165,6 +155,26 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
                     <span className="text-[10px] font-black text-[#143481]">{r.count}</span>
                   </button>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Time and Date Meta - Consistent with ChatBubble */}
+          <div className={`flex items-center gap-2 mt-2 ${msg.isMe ? 'justify-end pr-2' : 'justify-start pl-2'}`}>
+            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
+              {messageDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </span>
+            <span className="text-slate-200">•</span>
+            <span className="text-[10px] font-black text-slate-400">
+              {messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </span>
+            {msg.isMe && (
+              <div className="ml-1">
+                {msg.isRead ? (
+                  <CheckCheck size={12} className="text-blue-500" />
+                ) : (
+                  <Check size={12} className="text-slate-300" />
+                )}
               </div>
             )}
           </div>

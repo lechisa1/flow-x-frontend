@@ -15,7 +15,6 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   const navigate = useNavigate();
   const userName = "Solomon";
 
-  // Re-ordered professionally: General -> Communication -> Management -> Settings
   const menuItems = [
     /* GROUP 1: MAIN OPERATIONS */
     { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18}/> },
@@ -27,7 +26,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
     { name: 'Forum', path: '/forum', icon: <Hash size={18}/> },
     { name: 'Resources', path: '/resources', icon: <FileText size={18}/> },
     
-    /* GROUP 3: ADMINISTRATION (Placed at the end as requested) */
+    /* GROUP 3: ADMINISTRATION */
     { name: 'User Management', path: '/users', icon: <Users size={18}/> },
     { name: 'Role Management', path: '/roles', icon: <ShieldCheck size={18}/> },
     { name: 'Base Data', path: '/data', icon: <Database size={18}/> },
@@ -45,26 +44,21 @@ export default function Sidebar({ isOpen }: SidebarProps) {
       isOpen ? 'w-64' : 'w-20'
     } bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0 z-50 transition-all duration-300 ease-in-out`}>
       
-      {/* Branding */}
-      <div className="p-6 mb-2 overflow-hidden shrink-0">
-        <div className="flex flex-col gap-1">
-          <span className="text-2xl font-black text-[#143481] italic tracking-tight">
-            Flow<span className="text-[#F59E0B]">X</span>
-          </span>
-          {isOpen && (
-            <span className="text-[7px] text-slate-400 capitalize tracking-[0.15em] font-bold leading-tight">
-              Integrated Internal Communication
-            </span>
-          )}
-        </div>
+      {/* Branding - Logo Only */}
+      <div className={`p-66 mb-2 overflow-hidden shrink-0 flex items-center ${!isOpen ? 'justify-center' : ''}`}>
+        <Link to="/dashboard" className="flex items-center">
+          <img 
+            src="/icons/flowx_logo.svg" 
+            alt="FlowX Logo" 
+            className={`${isOpen ? 'h-100' : 'h-50'} w-auto object-contain transition-all duration-300`}
+          />
+        </Link>
       </div>
       
       {/* Navigation */}
       <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
-        {menuItems.map((item, index) => {
+        {menuItems.map((item) => {
           const isActive = loc.pathname === item.path;
-          
-          // Add a subtle visual divider before Management section
           const isManagementStart = item.name === 'User Management';
 
           return (
@@ -97,8 +91,8 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             {userName.substring(0, 2).toUpperCase()}
           </div>
           {isOpen && (
-            <div className="flex flex-col">
-              <span className="text-sm font-black text-[#143481]">{userName}</span>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-black text-[#143481] truncate">{userName}</span>
               <span className="text-[9px] font-bold text-slate-400 capitalize">System Admin</span>
             </div>
           )}
