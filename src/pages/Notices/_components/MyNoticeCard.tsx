@@ -25,7 +25,7 @@ export default function MyNoticeCard({ notice, onEdit, onDelete, onDetail }: MyN
         )}
       </div>
 
-      <p className="text-sm text-gray-500 leading-relaxed line-clamp-2">
+      <p className="text-sm font-normal text-gray-500 leading-relaxed line-clamp-2">
         {notice.description}
       </p>
 

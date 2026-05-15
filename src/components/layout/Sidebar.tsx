@@ -48,7 +48,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
       {/* Branding */}
       <div className="p-6 mb-2 overflow-hidden shrink-0">
         <div className="flex flex-col gap-1">
-          <span className="text-2xl font-black text-[#143481] italic tracking-tight">
+          <span className="text-2xl font-black text-[#143481] force-italic tracking-tight">
             Flow<span className="text-[#F59E0B]">X</span>
           </span>
           {isOpen && (
