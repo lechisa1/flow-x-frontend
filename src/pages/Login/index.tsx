@@ -49,13 +49,13 @@ export default function Login() {
       <div className="mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2">
-            <span className="text-4xl md:text-5xl font-black text-[#143481] italic tracking-tighter">
+            <span className="text-4xl md:text-5xl font-black text-[#143481] force-italic tracking-tighter">
               Flow<span className="text-[#F59E0B]">X</span>
             </span>
           </div>
           <div className="w-full flex items-center gap-2 mt-1">
             <div className="h-[1px] bg-slate-200 flex-1"></div>
-            <span className="text-[8px] md:text-[9px] text-slate-400 uppercase tracking-[0.25em] font-bold whitespace-nowrap">
+            <span className="text-[8px] md:text-[9px] text-slate-400 capitalize tracking-[0.25em] font-bold whitespace-nowrap">
               Integrated Internal Communication
             </span>
             <div className="h-[1px] bg-slate-200 flex-1"></div>
@@ -79,7 +79,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[#143481] uppercase tracking-wider ml-1">Email Address</label>
+            <label className="text-[11px] font-bold text-[#143481] capitalize tracking-wider ml-1">Email Address</label>
             <input 
               type="email" 
               placeholder="name@company.com"
@@ -91,7 +91,7 @@ export default function Login() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[#143481] uppercase tracking-wider ml-1">Password</label>
+            <label className="text-[11px] font-bold text-[#143481] capitalize tracking-wider ml-1">Password</label>
             <div className="relative">
               <input 
                 type={showPassword ? "text" : "password"} 
@@ -143,7 +143,7 @@ export default function Login() {
 
         <div className="flex items-center gap-4 my-8">
           <div className="h-[1px] bg-slate-100 flex-1"></div>
-          <span className="text-[10px] text-slate-300 font-bold uppercase tracking-[0.2em]">Social Login</span>
+          <span className="text-[10px] text-slate-300 font-bold capitalize tracking-[0.2em]">Social Login</span>
           <div className="h-[1px] bg-slate-100 flex-1"></div>
         </div>
 

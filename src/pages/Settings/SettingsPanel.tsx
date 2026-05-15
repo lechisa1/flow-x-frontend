@@ -21,7 +21,7 @@ export function InfoGrid({ items }: { items: [string, string][] }) {
       {items.map(([label, value]) => (
         // Keep the address block full width so long text stays readable.
         <div key={`${label}-${value}`} className={label === 'Address' ? 'lg:col-span-3' : ''}>
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-300">{label}</p>
+          <p className="text-[9px] font-bold capitalize tracking-[0.16em] text-slate-300">{label}</p>
           <p className="mt-1 text-[12px] font-semibold text-slate-700">{value}</p>
         </div>
       ))}
@@ -32,7 +32,7 @@ export function InfoGrid({ items }: { items: [string, string][] }) {
 export function SettingsInput({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) {
   return (
     <label className="block">
-      <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</span>
+      <span className="text-[9px] font-bold capitalize tracking-[0.14em] text-slate-400">{label}</span>
       <span className="mt-1.5 flex h-9 items-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-[12px] font-semibold text-slate-700">
         <input value={value} readOnly className="w-full bg-transparent outline-none" />
         {Icon ? <Icon size={14} className="text-[var(--color-primary)]" /> : null}
@@ -48,7 +48,7 @@ export function ProfileCard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <img src="/icons/profile_icon.svg" alt={profile.name} className="h-14 w-14 rounded-full border border-slate-100 object-cover" />
         <div className="min-w-0">
-          <p className="text-[9px] uppercase tracking-[0.22em] text-slate-400">Profile summary</p>
+          <p className="text-[9px] capitalize tracking-[0.22em] text-slate-400">Profile summary</p>
           <h3 className="mt-1 font-title text-[18px] font-bold text-[var(--color-primary)]">{profile.name}</h3>
           <p className="mt-1 text-[12px] font-medium text-slate-500">{profile.title}</p>
           <p className="mt-2 text-[12px] text-slate-600">{profile.email}</p>
@@ -68,7 +68,7 @@ export function ProfileCard() {
 function ProfileStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-slate-50 px-3 py-2.5">
-      <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">{label}</p>
+      <p className="text-[9px] font-bold capitalize tracking-[0.18em] text-slate-400">{label}</p>
       <p className="mt-1 text-[12px] font-semibold text-slate-700">{value}</p>
     </div>
   );

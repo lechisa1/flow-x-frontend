@@ -1,35 +1,100 @@
-export interface UserRecord {
-  id: number;
-  name: string;
-  phone: string;
-  email: string;
-  role: string;
-  userType: string;
-  department: string;
-  assignedRoles: string[];
-  permissions: string[];
-}
+import { Contact } from '../../types/chattypes';
 
 export const AVAILABLE_ROLES = [
-  "Team Leader", 
-  "Director", 
-  "Supervisor", 
-  "Data Analyst", 
-  "Quality Assurance", 
-  "HR Manager"
+  'Director',
+  'Expert',
+  'Frontend Developer',
+  'Backend Developer',
+  'Designer',
+  'Project Manager'
+] as const;
+
+export interface UserRecord extends Contact {
+  phone: string;
+  permissions: string[];
+  assignedRoles: string[];
+  status: 'Active' | 'Inactive' | 'Pending';
+  userType?: string;
+  department?: string;
+  email?: string;
+}
+
+export const USER_DATA: UserRecord[] = [
+  {
+    id: 'u1',
+    name: 'Solomon Abebe',
+    type: 'individual',
+    role: 'Director',
+    email: 'SolomonAbebe.aii@gov.et', // Updated to match Figma reference
+    phone: '+251-911-223-344',
+    avatar: 'https://i.pravatar.cc/150?u=solomon',
+    department: 'Research dep.',
+    assignedRoles: ['Director'],
+    permissions: ['Create', 'Edit', 'Delete'],
+    status: 'Active'
+  },
+  {
+    id: 'u2',
+    name: 'Dr. Hana',
+    type: 'individual',
+    role: 'Expert',
+    email: 'hana.dr@gov.et',
+    phone: '+251-922-334-455',
+    avatar: 'https://i.pravatar.cc/150?u=hana',
+    department: 'Innovation dep.',
+    assignedRoles: ['Expert'],
+    permissions: ['Create', 'Edit'],
+    status: 'Active'
+  },
+  {
+    id: 'u3',
+    name: 'Eshetu Lema',
+    type: 'individual',
+    role: 'Expert',
+    email: 'eshetu.lema@gov.et',
+    phone: '+251-933-445-566',
+    avatar: 'https://i.pravatar.cc/150?u=eshetu',
+    department: 'Research dep.',
+    assignedRoles: ['Expert'],
+    permissions: ['Create'],
+    status: 'Active'
+  },
+  {
+    id: 'u4',
+    name: 'Chefona Temesgen',
+    type: 'individual',
+    role: 'Expert',
+    email: 'chefona.t@gov.et',
+    phone: '+251-944-556-677',
+    avatar: 'https://i.pravatar.cc/150?u=chefona',
+    department: 'Development dep.',
+    assignedRoles: ['Expert', 'Frontend Developer'],
+    permissions: ['Create', 'Edit'],
+    status: 'Pending'
+  },
+  {
+    id: 'u5',
+    name: 'Abebe Bikila',
+    type: 'individual',
+    role: 'Designer',
+    email: 'abebe.b@gov.et',
+    phone: '+251-955-667-788',
+    avatar: 'https://i.pravatar.cc/150?u=abebe',
+    department: 'UI/UX Team',
+    assignedRoles: ['Designer'],
+    permissions: ['Create', 'Edit'],
+    status: 'Inactive'
+  }
 ];
 
-export const mockUsers: UserRecord[] = Array.from({ length: 12 }, (_, i) => {
-  const primaryRole = i % 2 === 0 ? "Data Analyst" : "Director";
-  return {
-    id: i + 1,
-    name: i === 0 ? "Abebe Kebede" : i === 1 ? "Yared Atnafu" : `User ${i + 1}`,
-    phone: `+251-91-${100 + i}-${4000 + i}`,
-    email: `user${i + 1}@aii.gov.et`,
-    role: primaryRole,
-    userType: "Internal",
-    department: i % 3 === 0 ? "IT" : "Management",
-    assignedRoles: [primaryRole], // Synchronized with 'role'
-    permissions: ["Create", "Edit"]
-  };
-});
+// Map USER_DATA to mockUsers to fix the import error in index.tsx
+export const mockUsers = USER_DATA; 
+
+// Filters and Helpers
+export const EXPERTS_ONLY = USER_DATA.filter(user => user.role === 'Expert');
+
+export const findUserByEmail = (email: string) => 
+  USER_DATA.find(user => user.email?.toLowerCase() === email.toLowerCase());
+
+export const findUserById = (id: string) => 
+  USER_DATA.find(user => user.id === id);

@@ -124,7 +124,7 @@ export default function Header({ toggleSidebar }: HeaderProps) {
             className="relative p-2 text-slate-300 transition-colors hover:text-slate-500"
           >
             <Bell size={25} strokeWidth={1.6} />
-            <span className="absolute right-0.5 top-0 flex h-[17px] w-[17px] items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold leading-none text-white">
+            <span className="absolute right-0.5 top-0 flex h-[17px] w-[17px] items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-text leading-none text-white">
               4
             </span>
           </button>
@@ -184,7 +184,7 @@ export default function Header({ toggleSidebar }: HeaderProps) {
             className="flex cursor-pointer items-center gap-4 transition-opacity hover:opacity-80"
           >
             <div className="text-right hidden sm:block">
-              <p className="text-[18px] font-bold leading-5 text-[#143481]">{userName}</p>
+              <p className="text-[18px] font-text leading-5 text-[#143481]">{userName}</p>
               <p className="mt-0.5 text-[13px] font-semibold leading-4 text-slate-400">Admin</p>
             </div>
             <img

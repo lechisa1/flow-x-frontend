@@ -14,7 +14,6 @@ interface Task {
   status: 'Pending' | 'Completed' | 'Not Started' | 'Todo' | 'In Progress';
 }
 
-// Interface compatible with TaskTable
 interface ListTask {
   id: string;
   title: string;
@@ -25,24 +24,25 @@ interface ListTask {
 }
 
 const initialTasks: Task[] = [
-  { id: '1', title: 'EIC Project phase II', description: 'Build secure login, registration, and role-based access control for users.', priority: 'High', dueDate: '2026-05-10', status: 'Todo' },
-  { id: '2', title: 'Database Design', description: 'Create optimized database structure for users, tasks, and system data.', priority: 'Medium', dueDate: '2026-05-10', status: 'In Progress' },
-  { id: '3', title: 'Predictive Model Development', description: 'Build models to predict outcomes using historical data.', priority: 'Low', dueDate: '2026-05-10', status: 'Todo' },
-  { id: '4', title: 'NLP Processing Pipeline', description: 'Develop text analysis system for classification and sentiment analysis.', priority: 'Low', dueDate: '2026-05-10', status: 'Completed' },
-  { id: '5', title: 'UI/UX Design Review', description: 'Review and improve user interface design for better user experience.', priority: 'Medium', dueDate: '2026-05-12', status: 'Todo' },
-  { id: '6', title: 'API Documentation', description: 'Create comprehensive API documentation for all endpoints.', priority: 'High', dueDate: '2026-05-11', status: 'In Progress' },
-  { id: '7', title: 'Testing Suite Setup', description: 'Set up automated testing suite with unit and integration tests.', priority: 'Medium', dueDate: '2026-05-13', status: 'Todo' },
-  { id: '8', title: 'Performance Optimization', description: 'Optimize application performance and reduce load times.', priority: 'Low', dueDate: '2026-05-15', status: 'Completed' },
+  { id: '1', title: 'EIC Project phase II',        description: 'Build secure login, registration, and role-based access control for users.', priority: 'High',   dueDate: '2026-05-10', status: 'Todo' },
+  { id: '2', title: 'Database Design',              description: 'Create optimized database structure for users, tasks, and system data.',       priority: 'Medium', dueDate: '2026-05-10', status: 'In Progress' },
+  { id: '3', title: 'Predictive Model Development', description: 'Build models to predict outcomes using historical data.',                        priority: 'Low',    dueDate: '2026-05-10', status: 'Todo' },
+  { id: '4', title: 'NLP Processing Pipeline',      description: 'Develop text analysis system for classification and sentiment analysis.',        priority: 'Low',    dueDate: '2026-05-10', status: 'Completed' },
+  { id: '5', title: 'UI/UX Design Review',          description: 'Review and improve user interface design for better user experience.',           priority: 'Medium', dueDate: '2026-05-12', status: 'Todo' },
+  { id: '6', title: 'API Documentation',            description: 'Create comprehensive API documentation for all endpoints.',                      priority: 'High',   dueDate: '2026-05-11', status: 'In Progress' },
+  { id: '7', title: 'Testing Suite Setup',          description: 'Set up automated testing suite with unit and integration tests.',                priority: 'Medium', dueDate: '2026-05-13', status: 'Todo' },
+  { id: '8', title: 'Performance Optimization',     description: 'Optimize application performance and reduce load times.',                        priority: 'Low',    dueDate: '2026-05-15', status: 'Completed' },
 ];
 
 export default function Tasks() {
-  const [viewMode, setViewMode] = useState<'expert' | 'manager'>('expert');
-  const [expertViewMode, setExpertViewMode] = useState<'Table' | 'Grid-Board'>('Table');
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [showCreate, setShowCreate] = useState(false);
+  const [viewMode, setViewMode]                     = useState<'expert' | 'manager'>('expert');
+  const [expertLayoutMode, setExpertLayoutMode]     = useState<'Table' | 'Grid-Board'>('Table');
+  const [managerLayoutMode, setManagerLayoutMode]   = useState<'Table' | 'Grid-Board'>('Table');
+  const [tasks, setTasks]                           = useState<Task[]>(initialTasks);
+  const [searchTerm, setSearchTerm]                 = useState('');
+  const [statusFilter, setStatusFilter]             = useState('all');
+  const [currentPage, setCurrentPage]               = useState(1);
+  const [showCreate, setShowCreate]                 = useState(false);
 
   const handleSave = (data: TaskFormData) => {
     const newTask: Task = {
@@ -64,35 +64,22 @@ export default function Tasks() {
     return matchesSearch && matchesStatus;
   });
 
-  // For List view, include all tasks but map them to compatible status types
-  const listCompatibleTasks: ListTask[] = filteredTasks
-    .map(task => {
-      // Map status types to be compatible with ListTask interface
-      let compatibleStatus: 'Pending' | 'Completed' | 'Not Started';
-      switch (task.status) {
-        case 'Todo':
-          compatibleStatus = 'Not Started';
-          break;
-        case 'In Progress':
-          compatibleStatus = 'Pending';
-          break;
-        case 'Completed':
-          compatibleStatus = 'Completed';
-          break;
-        default:
-          compatibleStatus = task.status;
-      }
-      return {
-        ...task,
-        status: compatibleStatus
-      } as ListTask;
-    });
+  const listCompatibleTasks: ListTask[] = filteredTasks.map(task => {
+    let compatibleStatus: 'Pending' | 'Completed' | 'Not Started';
+    switch (task.status) {
+      case 'Todo':        compatibleStatus = 'Not Started'; break;
+      case 'In Progress': compatibleStatus = 'Pending';     break;
+      case 'Completed':   compatibleStatus = 'Completed';   break;
+      default:            compatibleStatus = task.status as 'Pending' | 'Completed' | 'Not Started';
+    }
+    return { ...task, status: compatibleStatus } as ListTask;
+  });
 
-  const tasksPerPage = 10;
-  const totalPages = Math.ceil(listCompatibleTasks.length / tasksPerPage);
+  const tasksPerPage   = 10;
+  const totalPages     = Math.ceil(listCompatibleTasks.length / tasksPerPage);
   const paginatedTasks = listCompatibleTasks.slice(
     (currentPage - 1) * tasksPerPage,
-    currentPage * tasksPerPage
+    currentPage * tasksPerPage,
   );
 
   const handleViewModeChange = (mode: 'expert' | 'manager') => {
@@ -100,14 +87,25 @@ export default function Tasks() {
     setCurrentPage(1);
   };
 
+  /* Active layout mode depends on which view is showing */
+  const activeLayoutMode    = viewMode === 'expert' ? expertLayoutMode : managerLayoutMode;
+  const setActiveLayoutMode = (mode: 'Table' | 'Grid-Board') => {
+    if (viewMode === 'expert') setExpertLayoutMode(mode);
+    else setManagerLayoutMode(mode);
+  };
+
   return (
     <div className="min-h-[calc(100vh-145px)] rounded-xl m-5">
-      {/* ── Header ── */}
+      {/* ── Header card ── */}
       <div className="flex flex-col bg-white p-4 rounded-lg border">
-        <div className="flex justify-between items-center pb-4 ">
+
+        {/* ── Top bar ── */}
+        <div className="flex justify-between items-center pb-4">
           <h1 className="text-2xl font-title pl-2 font-semibold text-[#143481]">My Tasks</h1>
 
           <div className="flex items-center gap-3">
+
+            {/* Expert-only controls: search + status + new task */}
             {viewMode === 'expert' && (
               <>
                 {/* Search */}
@@ -150,27 +148,30 @@ export default function Tasks() {
                   <Plus size={16} />
                   New Task
                 </button>
-
-                {/* List/Status View Toggle */}
-                <div
-                  className="flex items-center rounded-xl p-1 gap-1"
-                  style={{ background: 'rgba(20,52,129,0.08)', border: '1px solid rgba(20,52,129,0.12)' }}
-                >
-                  {(['Table', 'Grid-Board'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      onClick={() => setExpertViewMode(mode)}
-                      className={`px-4 py-[7px] rounded-lg text-sm font-semibold capitalize transition-all duration-200 ${expertViewMode === mode ? 'bg-[#143481] text-white shadow-md' : 'text-[#143481] hover:bg-white/60'
-                        }`}
-                    >
-                      {mode}
-                    </button>
-                  ))}
-                </div>
               </>
             )}
 
-            {/* ── Expert / Manager Tab Toggle ── */}
+            {/* ── Table / Grid-Board toggle — visible for BOTH views ── */}
+            <div
+              className="flex items-center rounded-xl p-1 gap-1"
+              style={{ background: 'rgba(20,52,129,0.08)', border: '1px solid rgba(20,52,129,0.12)' }}
+            >
+              {(['Table', 'Grid-Board'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => setActiveLayoutMode(mode)}
+                  className={`px-4 py-[7px] rounded-lg text-sm font-semibold capitalize transition-all duration-200 ${
+                    activeLayoutMode === mode
+                      ? 'bg-[#143481] text-white shadow-md'
+                      : 'text-[#143481] hover:bg-white/60'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
+            {/* ── Expert / Manager tab toggle ── */}
             <div
               className="flex items-center rounded-xl p-1 gap-1"
               style={{ background: 'rgba(20,52,129,0.08)', border: '1px solid rgba(20,52,129,0.12)' }}
@@ -179,8 +180,11 @@ export default function Tasks() {
                 <button
                   key={mode}
                   onClick={() => handleViewModeChange(mode)}
-                  className={`px-5 py-[7px] rounded-lg text-sm font-semibold capitalize transition-all duration-200 ${viewMode === mode ? 'bg-[#143481] text-white shadow-md' : 'text-[#143481] hover:bg-white/60'
-                    }`}
+                  className={`px-5 py-[7px] rounded-lg text-sm font-semibold capitalize transition-all duration-200 ${
+                    viewMode === mode
+                      ? 'bg-[#143481] text-white shadow-md'
+                      : 'text-[#143481] hover:bg-white/60'
+                  }`}
                 >
                   {mode}
                 </button>
@@ -189,10 +193,10 @@ export default function Tasks() {
           </div>
         </div>
 
-        {/* ── Expert View ── */}
+        {/* ── Expert View content ── */}
         {viewMode === 'expert' && (
           <div className="h-full overflow-y-auto" style={{ maxHeight: 'calc(100vh - 240px)' }}>
-            {expertViewMode === 'Table' ? (
+            {expertLayoutMode === 'Table' ? (
               <TaskTable
                 tasks={paginatedTasks}
                 currentPage={currentPage}
@@ -206,7 +210,7 @@ export default function Tasks() {
                 tasks={tasks.filter(task =>
                   task.status === 'Todo' ||
                   task.status === 'In Progress' ||
-                  task.status === 'Completed'
+                  task.status === 'Completed',
                 )}
                 onTasksChange={setTasks}
               />
@@ -214,10 +218,13 @@ export default function Tasks() {
           </div>
         )}
 
-        {/* ── Manager View ── */}
-        {viewMode === 'manager' && <ManagerView />}
+        {/* ── Manager View content ── */}
+        {viewMode === 'manager' && (
+          <ManagerView layoutMode={managerLayoutMode} />
+        )}
       </div>
-      {/* Create Task Modal (Expert view) */}
+
+      {/* Create Task Modal */}
       <TaskFormModal
         isOpen={showCreate}
         task={null}

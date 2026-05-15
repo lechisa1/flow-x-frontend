@@ -27,7 +27,7 @@ export default function StatsCard({ title, value, icon: Icon, trend, color }: St
           </div>
         </div>
         
-        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tight mt-4">
+        <p className="text-[10px] font-bold text-gray-400 capitalize tracking-tight mt-4">
           {isRed ? 'Requires immediate Reply' : 'Require your action'}
         </p>
       </div>

@@ -33,7 +33,7 @@ export default function AnnouncementCard({ announcement, onDetail }: Announcemen
       </div>
 
       {/* Row 2 — description */}
-      <p className="text-sm text-gray-600 leading-7">
+      <p className="text-sm font-normal text-gray-600 leading-7">
         {announcement.description}
       </p>
 

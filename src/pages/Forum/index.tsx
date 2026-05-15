@@ -130,7 +130,7 @@ export default function Forum() {
           <div className="flex flex-wrap gap-3">
             {/* Category Filter */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase">Category</span>
+              <span className="text-xs font-bold text-slate-400 capitalize">Category</span>
               <select 
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
@@ -146,7 +146,7 @@ export default function Forum() {
 
             {/* Status Filter */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase">Status</span>
+              <span className="text-xs font-bold text-slate-400 capitalize">Status</span>
               <select 
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -207,7 +207,7 @@ export default function Forum() {
 
         {filteredPosts.length === 0 && (
           <div className="bg-white rounded-2xl border border-slate-100 p-12 shadow-sm text-center">
-            <p className="text-slate-400 italic">No forum posts found matching your criteria.</p>
+            <p className="text-slate-400">No forum posts found matching your criteria.</p>
           </div>
         )}
       </div>

@@ -50,7 +50,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           }`}
         />
       </div>
-      
+
       {/* Navigation */}
       <nav className="flex-1 space-y-[16px] overflow-y-auto px-[15px] pt-[14px]">
         {menuItems.map((item) => {

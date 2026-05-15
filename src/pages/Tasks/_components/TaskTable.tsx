@@ -54,7 +54,9 @@ export default function TaskTable({
     if (data.id) {
       setTasks((prev) =>
         prev.map((t) =>
-          t.id === data.id ? { ...t, title: data.title, priority: data.priority, dueDate: data.dueDate, description: data.description } : t
+          t.id === data.id
+            ? { ...t, title: data.title, priority: data.priority, dueDate: data.dueDate, description: data.description, status: data.status }
+            : t
         )
       );
     } else {

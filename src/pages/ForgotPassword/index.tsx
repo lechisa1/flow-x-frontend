@@ -63,7 +63,7 @@ export default function ForgotPassword() {
           <span className="text-5xl font-bold text-[#1E3A8A]">Flow</span>
           <span className="text-5xl font-bold text-[#F59E0B]">X</span>
         </div>
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em]">Integrated Internal Communication</p>
+        <p className="text-[10px] text-slate-400 font-bold capitalize tracking-[0.3em]">Integrated Internal Communication</p>
       </div>
 
       <div className="bg-white w-full max-w-md rounded-[40px] shadow-[0_20px_60px_rgba(0,0,0,0.08)] p-12 relative">
