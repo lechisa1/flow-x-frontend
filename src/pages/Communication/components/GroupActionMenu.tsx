@@ -1,13 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Contact } from '../../../types/chattypes';
-import { Settings, Edit3 } from 'lucide-react';
+import { Settings, Edit3, MoreVertical } from 'lucide-react';
 
 interface GroupActionMenuProps {
   group: Contact;
   onEdit: (group: Contact) => void;
+  onManageMembers: (group: Contact) => void; // Added distinct callback
 }
 
-export const GroupActionMenu: React.FC<GroupActionMenuProps> = ({ group, onEdit }) => {
+export const GroupActionMenu: React.FC<GroupActionMenuProps> = ({ 
+  group, 
+  onEdit, 
+  onManageMembers 
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -21,12 +26,6 @@ export const GroupActionMenu: React.FC<GroupActionMenuProps> = ({ group, onEdit 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleAction = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onEdit(group);
-    setIsOpen(false);
-  };
-
   return (
     <div className="relative inline-block" ref={menuRef}>
       <button 
@@ -34,27 +33,41 @@ export const GroupActionMenu: React.FC<GroupActionMenuProps> = ({ group, onEdit 
           e.stopPropagation();
           setIsOpen(!isOpen);
         }}
-        className="p-1 hover:bg-white rounded-full transition-all flex flex-col gap-0.5 items-center justify-center w-8 h-8 opacity-40 group-hover:opacity-100"
+        className={`p-1 rounded-full transition-all flex items-center justify-center w-8 h-8 ${
+          isOpen 
+            ? 'bg-slate-100 opacity-100' 
+            : 'hover:bg-white opacity-40 group-hover:opacity-100'
+        }`}
       >
-        <span className="w-1 h-1 bg-slate-900 rounded-full"></span>
-        <span className="w-1 h-1 bg-slate-900 rounded-full"></span>
-        <span className="w-1 h-1 bg-slate-900 rounded-full"></span>
+        <MoreVertical size={20} className="text-slate-600" />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-[50] animate-in fade-in zoom-in duration-150">
+        <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-[100] animate-in fade-in zoom-in duration-150 origin-top-right">
           <button 
-            onClick={handleAction}
-            className="w-full text-left px-4 py-3 text-[11px] font-black text-[#1E3A8A] hover:bg-slate-50 transition-colors flex items-center gap-3 capitalize tracking-wider"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(group);
+              setIsOpen(false);
+            }}
+            className="w-full text-left px-4 py-3 text-[11px] font-black text-[#1E3A8A] hover:bg-slate-50 transition-colors flex items-center gap-3 capitalize tracking-widest"
           >
-            <Edit3 size={16} /> Edit Group Details
+            <Edit3 size={16} className="text-[#143481]" /> 
+            Edit Group Details
           </button>
-          <div className="h-[1px] bg-slate-50 mx-2" />
+
+          <div className="h-[1px] bg-slate-50 mx-2 my-1" />
+
           <button 
-            onClick={handleAction}
-            className="w-full text-left px-4 py-3 text-[11px] font-black text-red-500 hover:bg-red-50 transition-colors flex items-center gap-3 capitalize tracking-wider"
+            onClick={(e) => {
+              e.stopPropagation();
+              onManageMembers(group);
+              setIsOpen(false);
+            }}
+            className="w-full text-left px-4 py-3 text-[11px] font-black text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-3 capitalize tracking-widest"
           >
-            <Settings size={16} /> Manage Members
+            <Settings size={16} className="text-slate-400" /> 
+            Manage Members
           </button>
         </div>
       )}

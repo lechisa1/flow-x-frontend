@@ -9,7 +9,7 @@ import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 
 // Protected Pages
-import Dashboard from './pages/Dashboard';
+import Dashboard from './pages/Dashboard/Dashboard';
 import Communication from './pages/Communication';
 import Tasks from './pages/Tasks';
 import Notices from './pages/Notices';

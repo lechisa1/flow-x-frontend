@@ -30,17 +30,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDeptOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
+  // Sync initial data when editing
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
@@ -59,19 +49,37 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
     }
   }, [isOpen, initialData]);
 
+  // Memory cleanup for image previews
+  useEffect(() => {
+    return () => {
+      if (previewImage?.startsWith('blob:')) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
+
+  // Click outside handler for dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDeptOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const tempUrl = URL.createObjectURL(file);
       setPreviewImage(tempUrl);
-      (fileInputRef.current as any)._targetPath = `/icons/${file.name}`;
     }
   };
 
   const filteredContacts = useMemo(() => {
     return contacts.filter(c => {
-      const name = c.name || '';
-      const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase());
       const contactDept = (c as any).department?.toUpperCase() || '';
       const matchesDept = selectedDept === 'Department' || contactDept === selectedDept.toUpperCase();
       return matchesSearch && matchesDept && c.type === 'individual';
@@ -91,12 +99,11 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
 
   const handleAction = () => {
     if (onCreate && groupName.trim() && selectedIds.length > 0) {
-      const finalAvatarPath = (fileInputRef.current as any)._targetPath || previewImage;
       onCreate({
         name: groupName.trim(),
         description: description.trim(),
         members: selectedContacts,
-        avatar: finalAvatarPath || undefined 
+        avatar: previewImage || undefined 
       });
       onClose();
     }
@@ -151,24 +158,22 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
             />
           </div>
 
-          {/* Member Selection Area */}
+          {/* Member Selection */}
           <div className="bg-[#F3F4F6] rounded-[30px] p-5 space-y-4">
             <div className="flex justify-between items-center">
               <span className="font-medium text-gray-700">Select members</span>
               <div className="flex gap-2 items-center">
-                {/* Search */}
                 <div className="relative">
                   <input 
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search ..."
-                    className="bg-white rounded-full py-1.5 px-3 text-[10px] w-24 outline-none border border-transparent"
+                    className="bg-white rounded-full py-1.5 px-3 text-[10px] w-24 outline-none"
                   />
                   <Search size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300" />
                 </div>
                 
-                {/* Department Filter */}
                 <div className="relative" ref={dropdownRef}>
                   <button 
                     onClick={() => setIsDeptOpen(!isDeptOpen)}
@@ -193,8 +198,7 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
               </div>
             </div>
 
-            {/* Contacts List */}
-            <div className="bg-white rounded-[20px] border border-gray-100 max-h-40 overflow-y-auto p-3 space-y-2">
+            <div className="bg-white rounded-[20px] border border-gray-100 max-h-40 overflow-y-auto p-3 space-y-2 custom-scrollbar">
               {filteredContacts.map(contact => (
                 <div key={contact.id} onClick={() => toggleMember(contact.id)} className="flex items-center gap-2 cursor-pointer p-1">
                   <div className={`w-4 h-4 rounded border flex items-center justify-center ${
@@ -202,23 +206,25 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
                   }`}>
                     {selectedIds.includes(contact.id) && <div className="w-1.5 h-1.5 bg-white rounded-sm" />}
                   </div>
-                  <p className="text-sm text-gray-600">{contact.name}</p>
+                  <p className="text-sm text-gray-600 font-medium">{contact.name}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Selected Member Avatars (From Figma) */}
+          {/* Selected Member Avatars */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <div className="flex -space-x-3">
                 {selectedContacts.slice(0, 4).map(contact => (
                   <div key={contact.id} className="relative group">
-                    <img 
-                      src={contact.avatar} 
-                      className="w-14 h-14 rounded-[20px] border-2 border-white object-cover shadow-sm" 
-                      alt="" 
-                    />
+                    {contact.avatar ? (
+                      <img src={contact.avatar} className="w-14 h-14 rounded-[20px] border-2 border-white object-cover shadow-sm" alt="" />
+                    ) : (
+                      <div className="w-14 h-14 rounded-[20px] bg-[#143481] border-2 border-white flex items-center justify-center text-white font-bold text-lg">
+                        {contact.name.charAt(0)}
+                      </div>
+                    )}
                     <button 
                       onClick={() => toggleMember(contact.id)}
                       className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5 border border-white"
@@ -233,11 +239,12 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
               </div>
             </div>
             <div className="bg-gray-100 self-start px-3 py-1 rounded-lg inline-block">
-               <span className="text-xs text-gray-500 font-medium">{selectedIds.length.toString().padStart(2, '0')} Users</span>
+               <span className="text-xs text-gray-500 font-black uppercase tracking-widest">
+                 {selectedIds.length.toString().padStart(2, '0')} Users
+               </span>
             </div>
           </div>
 
-          {/* Description */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-500 ml-1">Description</label>
             <textarea 
@@ -249,13 +256,12 @@ export const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
           </div>
         </div>
 
-        {/* Footer Actions */}
         <div className="p-6 flex justify-center gap-4 bg-white border-t border-gray-50">
-          <button onClick={onClose} className="px-8 py-3 rounded-xl font-medium bg-[#BFC1C5] text-gray-800 hover:bg-[#B1B3B8] min-w-[120px]">Cancel</button>
+          <button onClick={onClose} className="px-8 py-3 rounded-xl font-bold bg-[#BFC1C5] text-gray-800 hover:bg-[#B1B3B8] min-w-[120px] transition-colors">Cancel</button>
           <button 
             onClick={handleAction} 
             disabled={!groupName.trim() || selectedIds.length === 0}
-            className="px-8 py-3 rounded-xl font-medium bg-[#1B388A] text-white shadow-lg disabled:opacity-50 min-w-[120px]"
+            className="px-8 py-3 rounded-xl font-bold bg-[#1B388A] text-white shadow-lg disabled:opacity-50 min-w-[120px] transition-all active:scale-95"
           >
             {initialData ? 'Update' : 'Create'}
           </button>
