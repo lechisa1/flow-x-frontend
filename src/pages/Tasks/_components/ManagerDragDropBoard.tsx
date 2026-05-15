@@ -62,32 +62,13 @@ function priorityClass(priority: string) {
   }
 }
 
-/* ─── Sortable card ─────────────────────────────────────── */
-function SortableManagerTask({ task }: { task: ExpertTask }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: task.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.4 : 1,
-  };
-
+/* ─── Plain card (no DnD hooks) — used inside DragOverlay ── */
+function ManagerTaskCard({ task }: { task: ExpertTask }) {
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm hover:drop-shadow-md transition-shadow duration-200 cursor-move"
-    >
+    <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm cursor-move">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
-          <div
-            {...attributes}
-            {...listeners}
-            className="p-1 rounded hover:bg-gray-100 cursor-grab active:cursor-grabbing flex-none"
-          >
-            <GripVertical size={18} className="text-gray-400" />
-          </div>
+          <GripVertical size={18} className="text-gray-400 flex-none" />
           <h4 className="font-semibold text-gray-800 text-[15px] font-title leading-snug">
             {task.title}
           </h4>
@@ -112,6 +93,30 @@ function SortableManagerTask({ task }: { task: ExpertTask }) {
         </div>
         <Flag size={12} className="text-gray-400" />
       </div>
+    </div>
+  );
+}
+
+/* ─── Sortable card (wraps plain card + DnD hooks) ──────── */
+function SortableManagerTask({ task }: { task: ExpertTask }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: task.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.4 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="hover:drop-shadow-md transition-shadow duration-200 cursor-grab active:cursor-grabbing"
+    >
+      <ManagerTaskCard task={task} />
     </div>
   );
 }
@@ -248,8 +253,8 @@ export default function ManagerDragDropBoard({ tasks, onTasksChange }: ManagerDr
 
       <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
         {activeTask ? (
-          <div className="bg-white rounded-lg border-2 border-blue-500 p-4 shadow-xl rotate-1 opacity-95">
-            <SortableManagerTask task={activeTask} />
+          <div className="border-2 border-blue-500 rounded-lg shadow-xl rotate-1 opacity-95">
+            <ManagerTaskCard task={activeTask} />
           </div>
         ) : null}
       </DragOverlay>

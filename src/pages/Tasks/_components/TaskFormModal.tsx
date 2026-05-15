@@ -28,11 +28,11 @@ interface TaskFormModalProps {
 }
 
 const defaultAssignees: Assignee[] = [
-  { id: '1', name: 'Girma Tefera',     role: 'Expert',   checked: true,  initials: 'GT' },
-  { id: '2', name: 'Ashenafi Lechessa', role: 'Director', checked: true,  initials: 'AL' },
-  { id: '3', name: 'Kena Bekalu',      role: 'Expert',   checked: false, initials: 'KB' },
-  { id: '4', name: 'Solomon Daba',     role: 'Expert',   checked: false, initials: 'SD' },
-  { id: '5', name: 'Lalem Shekur',    role: 'Expert',   checked: false, initials: 'LS' },
+  { id: '1', name: 'Girma Tefera', role: 'Expert', checked: true, initials: 'GT' },
+  { id: '2', name: 'Ashenafi Lechessa', role: 'Director', checked: true, initials: 'AL' },
+  { id: '3', name: 'Kena Bekalu', role: 'Expert', checked: false, initials: 'KB' },
+  { id: '4', name: 'Solomon Daba', role: 'Expert', checked: false, initials: 'SD' },
+  { id: '5', name: 'Lalem Shekur', role: 'Expert', checked: false, initials: 'LS' },
 ];
 
 const avatarBg: Record<string, string> = {
@@ -48,14 +48,15 @@ const TODAY = new Date().toISOString().split('T')[0];
 export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFormModalProps) {
   const isEditMode = task !== null;
 
-  const [title, setTitle]           = useState('');
-  const [priority, setPriority]     = useState<'High' | 'Medium' | 'Low'>('Medium');
-  const [startDate, setStartDate]   = useState('02/24/2024');
-  const [dueDate, setDueDate]       = useState('06/30/2026');
+  const [title, setTitle] = useState('');
+  const [priority, setPriority] = useState<'High' | 'Medium' | 'Low'>('Medium');
+  const [status, setStatus] = useState<'Pending' | 'Completed' | 'Not Started'>('Not Started');
+  const [startDate, setStartDate] = useState('02/24/2024');
+  const [dueDate, setDueDate] = useState('06/30/2026');
   const [description, setDescription] = useState('');
   const [assigneeSearch, setAssigneeSearch] = useState('');
-  const [assignees, setAssignees]   = useState<Assignee[]>(defaultAssignees);
-  const [fileName, setFileName]     = useState('No File Chosen');
+  const [assignees, setAssignees] = useState<Assignee[]>(defaultAssignees);
+  const [fileName, setFileName] = useState('No File Chosen');
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Sync form when task changes (edit mode)
@@ -63,12 +64,14 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
     if (task) {
       setTitle(task.title);
       setPriority(task.priority);
+      setStatus(task.status ?? 'Not Started');
       setStartDate(task.startDate || '02/24/2024');
       setDueDate(task.dueDate || '06/30/2026');
       setDescription(task.description || '');
     } else {
       setTitle('');
       setPriority('Medium');
+      setStatus('Not Started');
       setStartDate('02/24/2024');
       setDueDate('06/30/2026');
       setDescription('');
@@ -99,7 +102,7 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
       startDate,
       dueDate,
       description,
-      status: task?.status ?? 'Not Started',
+      status,
     });
     onClose();
   };
@@ -111,7 +114,7 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-[560px] shadow-2xl flex flex-col"
+        className="bg-white rounded-2xl w-full max-w-[600px] shadow-2xl flex flex-col"
         style={{ maxHeight: '94vh' }}
       >
         {/* ── Header ── */}
@@ -139,8 +142,8 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
         {/* ── Scrollable Body ── */}
         <div className="overflow-y-auto flex-1 px-7 py-6 space-y-5">
 
-          {/* Row 1: Task Name + Priority */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* Row 1: Task Name + Priority (+ Status in edit mode) */}
+          <div className={`grid gap-4 ${isEditMode ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <div>
               <label className="block text-[13px] font-semibold text-gray-500 mb-1.5">
                 Task Name<span className="text-[#143481]">*</span>
@@ -170,6 +173,27 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
               </div>
             </div>
+
+            {/* Status — edit mode only */}
+            {isEditMode && (
+              <div>
+                <label className="block text-[13px] font-semibold text-gray-500 mb-1.5">
+                  Status
+                </label>
+                <div className="relative">
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as 'Pending' | 'Completed' | 'Not Started')}
+                    className="w-full appearance-none px-4 pr-9 py-2.5 bg-[#F1F5F9] border-none rounded-lg text-[13px] text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#143481]/30 cursor-pointer"
+                  >
+                    <option value="Not Started">Not Started</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                  <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Row 2: Start Date + Due Date */}
@@ -247,11 +271,10 @@ export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFor
                 >
                   <div
                     onClick={() => toggleAssignee(assignee.id)}
-                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-none transition-all ${
-                      assignee.checked
+                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-none transition-all ${assignee.checked
                         ? 'bg-[#143481] border-[#143481]'
                         : 'bg-white border-gray-300 hover:border-[#143481]/50'
-                    }`}
+                      }`}
                   >
                     {assignee.checked && (
                       <svg width="11" height="9" viewBox="0 0 11 9" fill="none">

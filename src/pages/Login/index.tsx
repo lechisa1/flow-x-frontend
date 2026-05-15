@@ -49,7 +49,7 @@ export default function Login() {
       <div className="mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2">
-            <span className="text-4xl md:text-5xl font-black text-[#143481] italic tracking-tighter">
+            <span className="text-4xl md:text-5xl font-black text-[#143481] force-italic tracking-tighter">
               Flow<span className="text-[#F59E0B]">X</span>
             </span>
           </div>

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  MessageSquare, Clock, Bell, Users, Calendar, 
-  MoreHorizontal, ChevronDown, MoreVertical, 
+import {
+  MessageSquare, Clock, Bell, Users, Calendar,
+  MoreHorizontal, ChevronDown, MoreVertical,
   SlidersHorizontal, HelpCircle, PlayCircle, Hash
 } from 'lucide-react';
-import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, 
-  Tooltip, ResponsiveContainer 
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer
 } from 'recharts';
 
 const chartData = [
@@ -35,16 +35,16 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="space-y-6 bg-[#F8FAFC] min-h-screen p-6 font-sans">
-      <header className="mb-6">
-        <h1 className="text-[28px] font-text text-[#143481]">Dashboard</h1>
+    <div className="space-y-2 bg-[#F8FAFC] min-h-screen p-5 font-sans">
+      {/* <header className="mb-6">
+        <h1 className="text-[28px] font-bold text-[#143481]">Dashboard</h1>
         <p className="text-slate-400 text-sm font-medium -mt-1">Welcome back to EAII Connect</p>
-      </header>
+      </header> */}
 
       <div className="grid grid-cols-12 gap-6">
-        
+
         {/* LEFT COLUMN: SERVICES */}
-        <div className="col-span-12 lg:col-span-3 relative mb-32 lg:mb-0"> 
+        <div className="col-span-12 lg:col-span-3 relative mb-32 lg:mb-0">
           <div className="bg-[#143481] rounded-[24px] p-8 text-white h-[260px] relative overflow-hidden shadow-lg">
             <div className="relative z-10 flex justify-between items-start">
               <h2 className="text-2xl font-semibold tracking-tight">Services</h2>
@@ -52,11 +52,11 @@ export default function Dashboard() {
                 Export <ChevronDown size={16} />
               </button>
             </div>
-            
+
             <div className="absolute bottom-0 left-0 w-full opacity-30 pointer-events-none">
               <svg viewBox="0 0 500 150" preserveAspectRatio="none" className="w-full h-24">
-                <path 
-                  fill="white" 
+                <path
+                  fill="white"
                   d="M0,80 C100,20 200,140 300,80 C400,20 500,100 500,100 L500,150 L0,150 Z"
                 ></path>
               </svg>
@@ -98,19 +98,19 @@ export default function Dashboard() {
                   <MoreHorizontal size={18} className="text-slate-300 cursor-pointer" />
                 </div>
               </div>
-              
+
               <div className="h-[200px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#143481" stopOpacity={0.1}/>
-                        <stop offset="95%" stopColor="#143481" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#143481" stopOpacity={0.1} />
+                        <stop offset="95%" stopColor="#143481" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 10, fill: '#CBD5E1', fontWeight: 600}} />
-                    <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10, fill: '#CBD5E1', fontWeight: 600}} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#CBD5E1', fontWeight: 600 }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#CBD5E1', fontWeight: 600 }} />
                     <Tooltip content={<CustomTooltip />} />
                     <Area type="monotone" dataKey="current" stroke="#143481" strokeWidth={3} fill="url(#colorUsers)" />
                     <Area type="monotone" dataKey="previous" stroke="#E2E8F0" strokeWidth={2} fill="transparent" />
@@ -121,8 +121,8 @@ export default function Dashboard() {
 
             <div className="col-span-12 lg:col-span-4 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="font-text text-slate-700">Total Users</h3>
-                <div className="bg-slate-50 px-2 py-1 rounded text-[10px] font-text flex items-center gap-1 cursor-pointer">Monthly <ChevronDown size={10}/></div>
+                <h3 className="font-bold text-slate-700">Total Users</h3>
+                <div className="bg-slate-50 px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer">Monthly <ChevronDown size={10} /></div>
               </div>
               <div className="relative w-36 h-36 mx-auto mb-6">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
@@ -188,7 +188,7 @@ export default function Dashboard() {
 
 function ServiceButton({ label, icon: Icon, isDouble }: any) {
   return (
-    <div 
+    <div
       className="flex flex-col items-start justify-between p-5 shadow-xl hover:translate-y-[-4px] transition-all cursor-pointer"
       style={{
         width: '145px',
@@ -197,27 +197,27 @@ function ServiceButton({ label, icon: Icon, isDouble }: any) {
         borderRadius: '12px',
       }}
     >
-      <div 
+      <div
         className="bg-white rounded-full flex items-center justify-center shadow-sm"
         style={{ width: '42px', height: '42px' }}
       >
         {isDouble ? (
           <div className="relative w-6 h-6">
             {/* Top-Left Icon */}
-            <Icon 
-              size={15} 
-              strokeWidth={2} 
+            <Icon
+              size={15}
+              strokeWidth={2}
               fill="#143481"
               className="absolute top-0 left-0"
-              style={{ color: '#143481' }} 
+              style={{ color: '#143481' }}
             />
             {/* Bottom-Right Icon - positioned so they do not overlap or touch */}
-            <Icon 
-              size={15} 
-              strokeWidth={2} 
+            <Icon
+              size={15}
+              strokeWidth={2}
               fill="#143481"
               className="absolute bottom-0 right-0"
-              style={{ color: '#143481' }} 
+              style={{ color: '#143481' }}
             />
           </div>
         ) : (

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, MessageSquare, CheckSquare, Bell, 
+import {
+  LayoutDashboard, MessageSquare, CheckSquare, Bell,
   Users, ShieldCheck, Database, Settings, FileText, LogOut,
-  Hash 
+  Hash,
+  Computer
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -17,20 +18,21 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
   const menuItems = [
     /* GROUP 1: MAIN OPERATIONS */
-    { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18}/> },
-    
+    { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
+
     /* GROUP 2: WORKFLOW & COMMUNICATION */
-    { name: 'Messages', path: '/communication', icon: <MessageSquare size={18}/> },
-    { name: 'Tasks', path: '/tasks', icon: <CheckSquare size={18}/> },
-    { name: 'Notices', path: '/notices', icon: <Bell size={18}/> },
-    { name: 'Forum', path: '/forum', icon: <Hash size={18}/> },
-    { name: 'Resources', path: '/resources', icon: <FileText size={18}/> },
-    
-    /* GROUP 3: ADMINISTRATION */
-    { name: 'User Management', path: '/users', icon: <Users size={18}/> },
-    { name: 'Role Management', path: '/roles', icon: <ShieldCheck size={18}/> },
-    { name: 'Base Data', path: '/data', icon: <Database size={18}/> },
-    { name: 'Settings', path: '/settings', icon: <Settings size={18}/> },
+    { name: 'Messages', path: '/communication', icon: <MessageSquare size={18} /> },
+    { name: 'Tasks', path: '/tasks', icon: <CheckSquare size={18} /> },
+    { name: 'Notices', path: '/notices', icon: <Bell size={18} /> },
+    { name: 'Forum', path: '/forum', icon: <Hash size={18} /> },
+    { name: 'Resources', path: '/resources', icon: <FileText size={18} /> },
+
+    /* GROUP 3: ADMINISTRATION (Placed at the end as requested) */
+    { name: 'User Management', path: '/users', icon: <Users size={18} /> },
+    { name: 'Role Management', path: '/roles', icon: <ShieldCheck size={18} /> },
+    { name: 'Base Data', path: '/data', icon: <Database size={18} /> },
+    { name: 'Organization Management', path: '/organization', icon: <Computer size={18} /> },
+    { name: 'Settings', path: '/settings', icon: <Settings size={18} /> },
   ];
 
   const handleLogout = (e: React.MouseEvent) => {
@@ -40,25 +42,29 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   };
 
   return (
-    <aside className={`${
-      isOpen ? 'w-64' : 'w-20'
-    } bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0 z-50 transition-all duration-300 ease-in-out`}>
-      
-      {/* Branding - Logo Only */}
-      <div className={`p-66 mb-2 overflow-hidden shrink-0 flex items-center ${!isOpen ? 'justify-center' : ''}`}>
-        <Link to="/dashboard" className="flex items-center">
-          <img 
-            src="/icons/flowx_logo.svg" 
-            alt="FlowX Logo" 
-            className={`${isOpen ? 'h-100' : 'h-50'} w-auto object-contain transition-all duration-300`}
-          />
-        </Link>
+    <aside className={`${isOpen ? 'w-68' : 'w-20'
+      } bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0 z-50 transition-all duration-300 ease-in-out`}>
+
+      {/* Branding */}
+      <div className="p-6 mb-2 overflow-hidden shrink-0">
+        <div className="flex flex-col gap-1">
+          <span className="text-2xl font-black text-[#143481] force-italic tracking-tight">
+            Flow<span className="text-[#F59E0B]">X</span>
+          </span>
+          {isOpen && (
+            <span className="text-[7px] text-slate-400 uppercase tracking-[0.15em] font-bold leading-tight">
+              Integrated Internal Communication
+            </span>
+          )}
+        </div>
       </div>
-      
+
       {/* Navigation */}
       <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const isActive = loc.pathname === item.path;
+
+          // Add a subtle visual divider before Management section
           const isManagementStart = item.name === 'User Management';
 
           return (
@@ -68,13 +74,12 @@ export default function Sidebar({ isOpen }: SidebarProps) {
                   Administration
                 </div>
               )}
-              <Link 
-                to={item.path} 
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all group ${
-                  isActive 
-                    ? 'bg-[#143481] text-white shadow-md' 
-                    : 'text-slate-400 hover:bg-slate-50 hover:text-[#143481]'
-                } ${!isOpen ? 'justify-center' : ''}`}
+              <Link
+                to={item.path}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all group ${isActive
+                  ? 'bg-[#143481] text-white shadow-md'
+                  : 'text-slate-400 hover:bg-slate-50 hover:text-[#143481]'
+                  } ${!isOpen ? 'justify-center' : ''}`}
               >
                 <span className="shrink-0">{item.icon}</span>
                 {isOpen && <span className="text-sm font-bold">{item.name}</span>}
@@ -98,7 +103,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           )}
         </div>
 
-        <button 
+        <button
           onClick={handleLogout}
           className={`flex items-center gap-3 px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-all text-sm font-black w-full ${!isOpen ? 'justify-center' : ''}`}
         >
