@@ -1,10 +1,17 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, MessageSquare, CheckSquare, Bell, 
-  Users, ShieldCheck, Database, Settings, FileText, LogOut,
-  Hash 
-} from 'lucide-react';
+  LayoutDashboard,
+  MessageSquare,
+  CheckSquare,
+  Megaphone,
+  UsersRound,
+  FileText,
+  UserCog,
+  ShieldCheck,
+  Database,
+  Settings,
+} from 'lucide-react'
 
 interface SidebarProps {
   isOpen: boolean;
@@ -12,105 +19,87 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen }: SidebarProps) {
   const loc = useLocation();
-  const navigate = useNavigate();
-  const userName = "Solomon";
 
-  // Re-ordered professionally: General -> Communication -> Management -> Settings
   const menuItems = [
-    /* GROUP 1: MAIN OPERATIONS */
-    { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18}/> },
-    
-    /* GROUP 2: WORKFLOW & COMMUNICATION */
-    { name: 'Messages', path: '/communication', icon: <MessageSquare size={18}/> },
-    { name: 'Tasks', path: '/tasks', icon: <CheckSquare size={18}/> },
-    { name: 'Notices', path: '/notices', icon: <Bell size={18}/> },
-    { name: 'Forum', path: '/forum', icon: <Hash size={18}/> },
-    { name: 'Resources', path: '/resources', icon: <FileText size={18}/> },
-    
-    /* GROUP 3: ADMINISTRATION (Placed at the end as requested) */
-    { name: 'User Management', path: '/users', icon: <Users size={18}/> },
-    { name: 'Role Management', path: '/roles', icon: <ShieldCheck size={18}/> },
-    { name: 'Base Data', path: '/data', icon: <Database size={18}/> },
-    { name: 'Settings', path: '/settings', icon: <Settings size={18}/> },
+    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Messages', path: '/communication', icon: MessageSquare },
+    { name: 'Tasks', path: '/tasks', icon: CheckSquare },
+    { name: 'Notices', path: '/notices', icon: Megaphone },
+    { name: 'Forum', path: '/forum', icon: UsersRound },
+    { name: 'Resource Management', path: '/resources', icon: FileText },
+    { name: 'User Management', path: '/users', icon: UserCog },
+    { name: 'Role Management', path: '/roles', icon: ShieldCheck },
+    { name: 'Base Data', path: '/data', icon: Database },
+    { name: 'Settings', path: '/settings', icon: Settings },
   ];
-
-  const handleLogout = (e: React.MouseEvent) => {
-    e.preventDefault();
-    localStorage.clear();
-    navigate('/login', { replace: true });
-  };
 
   return (
     <aside className={`${
-      isOpen ? 'w-64' : 'w-20'
-    } bg-white border-r border-slate-100 flex flex-col h-screen sticky top-0 z-50 transition-all duration-300 ease-in-out`}>
+      isOpen ? 'w-[319px]' : 'w-[88px]'
+    } flex h-screen shrink-0 flex-col bg-white transition-all duration-300 ease-in-out`}>
       
       {/* Branding */}
-      <div className="p-6 mb-2 overflow-hidden shrink-0">
-        <div className="flex flex-col gap-1">
-          <span className="text-2xl font-black text-[#143481] italic tracking-tight">
-            Flow<span className="text-[#F59E0B]">X</span>
-          </span>
-          {isOpen && (
-            <span className="text-[7px] text-slate-400 uppercase tracking-[0.15em] font-bold leading-tight">
-              Integrated Internal Communication
-            </span>
-          )}
-        </div>
+      <div className={`flex h-[130px] shrink-0 items-center justify-center overflow-hidden ${
+        isOpen ? 'px-8' : 'px-3'
+      }`}>
+        <img
+          src="/icons/flowx_logo.svg"
+          alt="FlowX logo"
+          className={`max-w-none object-contain transition-all duration-300 ease-in-out ${
+            isOpen ? 'h-[92px] w-[260px]' : 'h-[42px] w-[66px]'
+          }`}
+        />
       </div>
       
       {/* Navigation */}
-      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
-        {menuItems.map((item, index) => {
-          const isActive = loc.pathname === item.path;
-          
-          // Add a subtle visual divider before Management section
-          const isManagementStart = item.name === 'User Management';
+      <nav className="flex-1 space-y-[16px] overflow-y-auto px-[15px] pt-[14px]">
+        {menuItems.map((item) => {
+          const isActive = loc.pathname === item.path || loc.pathname.startsWith(`${item.path}/`);
+          const Icon = item.icon;
 
           return (
-            <React.Fragment key={item.path}>
-              {isOpen && isManagementStart && (
-                <div className="pt-4 pb-2 px-4 text-[9px] font-black text-slate-300 uppercase tracking-widest">
-                  Administration
-                </div>
+            <Link 
+              key={item.path}
+              to={item.path} 
+              className={`group flex h-[40px] items-center rounded-[3px] transition-colors ${
+                isOpen ? 'gap-[24px] px-[18px]' : 'justify-center px-0'
+              } ${
+                isActive 
+                  ? 'bg-[#183887] text-white' 
+                  : 'text-[#8D8D8D] hover:bg-[#F5F7FC] hover:text-[#183887]'
+              }`}
+            >
+              <Icon
+                size={18}
+                strokeWidth={1.45}
+                className="shrink-0"
+              />
+              {isOpen && (
+                <span className="text-[17px] font-normal leading-none tracking-[0px]">
+                  {item.name}
+                </span>
               )}
-              <Link 
-                to={item.path} 
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all group ${
-                  isActive 
-                    ? 'bg-[#143481] text-white shadow-md' 
-                    : 'text-slate-400 hover:bg-slate-50 hover:text-[#143481]'
-                } ${!isOpen ? 'justify-center' : ''}`}
-              >
-                <span className="shrink-0">{item.icon}</span>
-                {isOpen && <span className="text-sm font-bold">{item.name}</span>}
-              </Link>
-            </React.Fragment>
+            </Link>
           );
         })}
       </nav>
 
-      {/* User Card & Logout */}
-      <div className="p-4 mt-auto border-t border-slate-50 space-y-4">
-        <div className={`flex items-center gap-3 p-3 rounded-xl bg-[#F0F4FF] ${!isOpen ? 'justify-center' : ''}`}>
-          <div className="w-8 h-8 rounded-lg bg-[#143481] flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-            {userName.substring(0, 2).toUpperCase()}
-          </div>
+      {/* Profile (bottom) */}
+      <div className="shrink-0 px-[15px] pb-6">
+        <div className={`flex items-center gap-3 rounded-md px-2 py-2 transition-colors ${isOpen ? 'hover:bg-[#F5F7FC]' : 'justify-center'}`}>
+          <img
+            src="/icons/profile_icon.svg"
+            alt="Profile"
+            className={`h-[40px] w-[40px] rounded-full object-cover ${isOpen ? '' : 'mx-auto'}`}
+          />
+
           {isOpen && (
-            <div className="flex flex-col">
-              <span className="text-sm font-black text-[#143481]">{userName}</span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">System Admin</span>
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-medium text-[#173D90]">Solomon Kassahun</p>
+              <p className="text-[12px] text-[#8D8D8D]">solomon.kassahun@aii.gov.et</p>
             </div>
           )}
         </div>
-
-        <button 
-          onClick={handleLogout}
-          className={`flex items-center gap-3 px-4 py-2 text-red-500 hover:bg-red-50 rounded-lg transition-all text-sm font-black w-full ${!isOpen ? 'justify-center' : ''}`}
-        >
-          <LogOut size={18} strokeWidth={2.5} />
-          {isOpen && <span>Logout</span>}
-        </button>
       </div>
     </aside>
   );

@@ -3,15 +3,17 @@ import { getResourceIconPath, type ResourceEntry } from './resourceConfig';
 
 type ResourceDetailsProps = {
   resource: ResourceEntry;
+  onDelete?: () => void;
 };
 
-export default function ResourceDetails({ resource }: ResourceDetailsProps) {
+export default function ResourceDetails({ resource, onDelete }: ResourceDetailsProps) {
   // Right-hand document preview and actions for the selected resource.
   return (
-    <div className="flex min-h-[calc(100vh-95px)] w-full flex-col rounded-[10px] border border-slate-200 bg-white shadow-none">
+    <div className="flex min-h-[550px] w-full flex-col rounded-[10px] border border-slate-200 bg-white shadow-none">
       <div className="mx-6 mt-[9px] rounded-[7px] bg-[var(--color-primary)] px-4 py-[15px] font-title text-[22px] font-medium leading-6 text-white">
         Document Details
       </div>
+        
 
       <div className="flex-1 px-4 pb-8 pt-[44px]">
         <div className="flex flex-col items-center text-center">
@@ -32,10 +34,17 @@ export default function ResourceDetails({ resource }: ResourceDetailsProps) {
             <button className="-ml-2 inline-flex h-[0px] shrink-0 items-center justify-start gap-1 rounded-[6px] bg-[var(--color-primary)] px-3 text-[16px] font-medium text-white transition-colors hover:opacity-95">
               <img src="/icons/download_icon.svg" alt="Download" className="h-[120px] w-[170px] object-contain" />
             </button>
-            <button className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-[var(--color-primary)] transition-colors hover:bg-slate-50">
+            <div
+              aria-hidden
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-[var(--color-primary)] pointer-events-none"
+            >
               <img src="/icons/share_icon.svg" alt="Share" className="h-[25px] w-[25px] object-contain text-[var(--color-primary)]" />
-            </button>
-            <button className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-red-500 transition-colors hover:bg-red-50">
+            </div>
+            <button
+              type="button"
+              onClick={onDelete}
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-red-500 transition-colors hover:bg-red-50"
+            >
               <img src="/icons/delete_icon.svg" alt="Delete" className="h-[21px] w-[21px] object-contain text-red-500" />
             </button>
           </div>
