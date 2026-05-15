@@ -161,7 +161,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
 
           {/* Time and Date Meta - Consistent with ChatBubble */}
           <div className={`flex items-center gap-2 mt-2 ${msg.isMe ? 'justify-end pr-2' : 'justify-start pl-2'}`}>
-            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
+            <span className="text-[9px] font-bold text-slate-400 capitalize tracking-tighter">
               {messageDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
             </span>
             <span className="text-slate-200">•</span>
