@@ -16,7 +16,6 @@ export default function Sidebar({ isOpen }: SidebarProps) {
   const navigate = useNavigate();
   const userName = "Solomon";
 
-  // Re-ordered professionally: General -> Communication -> Management -> Settings
   const menuItems = [
     /* GROUP 1: MAIN OPERATIONS */
     { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
@@ -62,7 +61,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
 
       {/* Navigation */}
       <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
-        {menuItems.map((item, index) => {
+        {menuItems.map((item) => {
           const isActive = loc.pathname === item.path;
 
           // Add a subtle visual divider before Management section
@@ -71,7 +70,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
           return (
             <React.Fragment key={item.path}>
               {isOpen && isManagementStart && (
-                <div className="pt-4 pb-2 px-4 text-[9px] font-black text-slate-300 uppercase tracking-widest">
+                <div className="pt-4 pb-2 px-4 text-[9px] font-black text-slate-300 capitalize tracking-widest">
                   Administration
                 </div>
               )}
@@ -97,9 +96,9 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             {userName.substring(0, 2).toUpperCase()}
           </div>
           {isOpen && (
-            <div className="flex flex-col">
-              <span className="text-sm font-black text-[#143481]">{userName}</span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">System Admin</span>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-black text-[#143481] truncate">{userName}</span>
+              <span className="text-[9px] font-bold text-slate-400 capitalize">System Admin</span>
             </div>
           )}
         </div>

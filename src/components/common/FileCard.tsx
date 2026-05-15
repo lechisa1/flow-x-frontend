@@ -17,7 +17,7 @@ const FileCard: React.FC<FileCardProps> = ({ name, ext, color, onView, onEdit, o
         {ext}
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-bold truncate text-[#2C3E50]">{name}</p>
+        <p className="text-xs font-text truncate text-[#2C3E50]">{name}</p>
         <p className="text-[10px] text-gray-400">2.4 MB</p>
       </div>
     </div>

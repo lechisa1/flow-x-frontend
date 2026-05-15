@@ -130,7 +130,7 @@ export default function Forum() {
           <div className="flex flex-wrap gap-3">
             {/* Category Filter */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase">Category</span>
+              <span className="text-xs font-bold text-slate-400 capitalize">Category</span>
               <select 
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
@@ -146,7 +146,7 @@ export default function Forum() {
 
             {/* Status Filter */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase">Status</span>
+              <span className="text-xs font-bold text-slate-400 capitalize">Status</span>
               <select 
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}

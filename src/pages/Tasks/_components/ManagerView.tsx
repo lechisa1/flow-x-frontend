@@ -135,7 +135,7 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+              <span className="text-xs font-semibold text-gray-400 capitalize tracking-wide">
                 {visibleTasks.length} tasks
               </span>
               <button

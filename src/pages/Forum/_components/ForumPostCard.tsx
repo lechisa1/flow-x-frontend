@@ -51,7 +51,7 @@ export default function ForumPostCard({
           <div className="flex items-start gap-2 mb-2">
             <h3 className="font-bold text-slate-800 text-lg leading-tight">{title}</h3>
             {isPinned && (
-              <span className="bg-orange-100 text-orange-700 text-[10px] font-black px-2 py-1 rounded-md uppercase">
+              <span className="bg-orange-100 text-orange-700 text-[10px] font-black px-2 py-1 rounded-md capitalize tracking-widest">
                 Pinned
               </span>
             )}

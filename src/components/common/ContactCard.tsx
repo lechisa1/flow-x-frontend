@@ -25,7 +25,7 @@ const ContactCard: React.FC<ContactCardProps> = ({ name, sub, active, online, on
       )}
     </div>
     <div className="min-w-0">
-      <h5 className="font-bold text-sm truncate text-[#2C3E50]">{name}</h5>
+      <h5 className="font-text text-sm truncate text-[#2C3E50]">{name}</h5>
       <p className="text-[11px] text-gray-400 font-medium truncate">{sub}</p>
     </div>
   </button>

@@ -87,12 +87,12 @@ export default function Dashboard() {
             <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
               <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-700">Total Users</h3>
+                  <h3 className="font-text text-slate-700">Total Users</h3>
                   <HelpCircle size={14} className="text-slate-300" />
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[10px] font-bold text-slate-300 uppercase">Provisions Month</span>
-                  <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 text-[10px] font-bold text-slate-600">
+                  <span className="text-[10px] font-text text-slate-300 capitalize">Provisions Month</span>
+                  <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 text-[10px] font-text text-slate-600">
                     April 2026 <Calendar size={12} className="text-[#143481]" />
                   </div>
                   <MoreHorizontal size={18} className="text-slate-300 cursor-pointer" />
@@ -132,7 +132,7 @@ export default function Dashboard() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-2xl font-black text-slate-800">{stats.totalUsers}</span>
-                  <span className="text-[8px] font-bold text-slate-400 uppercase">Total Users</span>
+                  <span className="text-[8px] font-text text-slate-400 capitalize">Total Users</span>
                 </div>
               </div>
               <div className="space-y-3">
@@ -148,15 +148,15 @@ export default function Dashboard() {
       <div className="grid grid-cols-12 gap-6 mt-6">
         <div className="col-span-12 lg:col-span-8 bg-white rounded-[32px] p-8 border border-slate-100 shadow-sm overflow-x-auto">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="font-bold text-slate-700">Recent Tasks</h3>
+            <h3 className="font-text text-slate-700">Recent Tasks</h3>
             <div className="flex items-center gap-4">
-              <button className="text-[#143481] text-xs font-bold hover:underline">View All Tasks</button>
+              <button className="text-[#143481] text-xs font-text hover:underline">View All Tasks</button>
               <SlidersHorizontal size={16} className="text-slate-400 cursor-pointer" />
             </div>
           </div>
           <table className="w-full text-left min-w-[600px]">
             <thead>
-              <tr className="text-[10px] font-black text-slate-300 uppercase tracking-widest border-b border-slate-50">
+              <tr className="text-[10px] font-black text-slate-300 capitalize tracking-widest border-b border-slate-50">
                 <th className="pb-4">Task</th>
                 <th className="pb-4">Assigned By</th>
                 <th className="pb-4 text-center">Due Date</th>
@@ -175,7 +175,7 @@ export default function Dashboard() {
         </div>
 
         <div className="col-span-12 lg:col-span-4 bg-white rounded-[32px] p-6 border border-slate-100 shadow-sm">
-          <h3 className="font-bold text-slate-700 mb-6">Latest Notices</h3>
+          <h3 className="font-text text-slate-700 mb-6">Latest Notices</h3>
           <div className="space-y-4">
             <NoticeCard title="System Maintenance" tag="Urgent" color="bg-red-600" text="Maintenance on April 10, 2:00 AM." time="Posted 2 hours ago" bg="bg-red-50" />
             <NoticeCard title="New AI Policy" tag="Info" color="bg-[#143481]" text="Updated guidelines available." time="Posted 2 hours ago" bg="bg-blue-50" />
@@ -237,12 +237,12 @@ function StatCard({ title, val, trend, icon: Icon, iconColor }: any) {
     <div className="bg-white p-4 rounded-2xl border border-slate-50 shadow-sm h-32 flex flex-col justify-between">
       <div className="flex justify-between items-start">
         <div className="space-y-1">
-          <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest">{title}</p>
+          <p className="text-[9px] font-black text-slate-300 capitalize tracking-widest">{title}</p>
           <p className="text-2xl font-black text-[#143481]">{val}</p>
         </div>
         <div className={`p-2 rounded-lg bg-slate-50 ${iconColor || 'text-[#143481]'}`}><Icon size={16} /></div>
       </div>
-      <p className="text-[9px] font-bold text-slate-300 italic">{trend}</p>
+      <p className="text-[9px] font-text text-slate-300 italic">{trend}</p>
     </div>
   );
 }
@@ -262,12 +262,12 @@ function CustomTooltip({ active, payload }: any) {
 function TaskRow({ name, author, role, date, prio, status }: any) {
   return (
     <tr className="border-b border-slate-50 hover:bg-slate-50 transition-colors">
-      <td className="py-4 font-bold text-slate-700">{name}</td>
+      <td className="py-4 font-text text-slate-700">{name}</td>
       <td className="py-4">
-        <div className="font-bold text-slate-700">{author}</div>
+        <div className="font-text text-slate-700">{author}</div>
         <div className="text-[9px] text-slate-400">{role}</div>
       </td>
-      <td className="py-4 text-center text-slate-400 font-bold">{date}</td>
+      <td className="py-4 text-center text-slate-400 font-text">{date}</td>
       <td className="py-4 text-center">
         <span className={`px-3 py-1 rounded text-[10px] font-black ${prio === 'Urgent' ? 'bg-red-50 text-red-600' : prio === 'High' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>{prio}</span>
       </td>
@@ -281,13 +281,13 @@ function TaskRow({ name, author, role, date, prio, status }: any) {
 
 function NoticeCard({ title, tag, color, text, time, bg }: any) {
   return (
-    <div className={`${bg} rounded-2xl p-4 space-y-2 overflow-y-auto custom-scrollbar`}>
+    <div className={`${bg} rounded-2xl p-4 space-y-2`}>
       <div className="flex justify-between items-center">
-        <h4 className="font-bold text-[#143481] text-xs">{title}</h4>
+        <h4 className="font-text text-[#143481] text-xs">{title}</h4>
         <span className={`${color} text-white text-[8px] font-black px-2 py-0.5 rounded-md`}>{tag}</span>
       </div>
       <p className="text-[10px] text-slate-500 leading-tight font-medium">{text}</p>
-      <p className="text-[9px] text-slate-300 font-bold">{time}</p>
+      <p className="text-[9px] text-slate-300 font-text">{time}</p>
     </div>
   );
 }
@@ -297,7 +297,7 @@ function LegendItem({ color, label, val }: any) {
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <div className={`w-3 h-1.5 rounded-full ${color}`} />
-        <span className="text-[10px] font-bold text-slate-300">{label}</span>
+        <span className="text-[10px] font-text text-slate-300">{label}</span>
       </div>
       <span className="text-[10px] font-black text-slate-600">{val}</span>
     </div>
