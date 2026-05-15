@@ -37,7 +37,7 @@ function App() {
           <Route path="/notices" element={<Notices />} />
           <Route path="/forum" element={<Forum />} />
           <Route path="/resources" element={<Resources />} />
-          
+
           {/* Administration & System (Professional Ordering) */}
           <Route path="/users" element={<Users />} />
           <Route path="/roles" element={<Roles />} />

@@ -21,9 +21,9 @@ function NoticeListIcon() {
 
 export default function ExpertView() {
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [search, setSearch]         = useState('');
-  const [sort, setSort]             = useState('Newest');
-  const [sortOpen, setSortOpen]     = useState(false);
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('Newest');
+  const [sortOpen, setSortOpen] = useState(false);
 
   const filtered = myNotices.filter((n) =>
     n.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -92,11 +92,10 @@ export default function ExpertView() {
                         <button
                           key={opt}
                           onClick={() => { setSort(opt); setSortOpen(false); }}
-                          className={`w-full text-left px-4 py-2 text-sm transition-colors ${
-                            sort === opt
-                              ? 'bg-[#143481]/10 text-[#143481] font-semibold'
-                              : 'text-gray-600 hover:bg-gray-50'
-                          }`}
+                          className={`w-full text-left px-4 py-2 text-sm transition-colors ${sort === opt
+                            ? 'bg-[#143481]/10 text-[#143481] font-semibold'
+                            : 'text-gray-600 hover:bg-gray-50'
+                            }`}
                         >
                           {opt}
                         </button>

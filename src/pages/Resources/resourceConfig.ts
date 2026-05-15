@@ -1,4 +1,4 @@
-export type ResourceType = 'PDF' | 'CSV' | 'DOCX';
+export type ResourceType = 'PDF' | 'CSV' | 'DOCX' | 'XLSX' | 'PPTX' | 'TXT' | 'PNG' | 'JPG';
 
 export type SelectOption = {
   value: string;
@@ -22,7 +22,24 @@ export const RESOURCE_ICON_PATHS: Record<ResourceType, string> = {
 	PDF: '/icons/pdf_icon.svg',
 	CSV: '/icons/csv_icon.svg',
 	DOCX: '/icons/docx_icon.svg',
+	XLSX: '/icons/csv_icon.svg',
+	PPTX: '/icons/docx_icon.svg',
+	TXT: '/icons/docx_icon.svg',
+	PNG: '/icons/image_icon.svg.svg',
+	JPG: '/icons/image_icon.svg.svg',
 };
+
+export const RESOURCE_TYPE_OPTIONS: Array<{ value: ResourceType | 'ALL'; label: string }> = [
+	{ value: 'ALL', label: 'All types' },
+	{ value: 'PDF', label: 'PDF' },
+	{ value: 'CSV', label: 'CSV' },
+	{ value: 'DOCX', label: 'DOCX' },
+	{ value: 'XLSX', label: 'XLSX' },
+	{ value: 'PPTX', label: 'PPTX' },
+	{ value: 'TXT', label: 'TXT' },
+	{ value: 'PNG', label: 'PNG' },
+	{ value: 'JPG', label: 'JPG' },
+];
 
 // Options reused by the upload modal selects.
 export const RESOURCE_CATEGORY_OPTIONS: SelectOption[] = [
@@ -49,7 +66,12 @@ export function getResourceTypeFromFileName(fileName?: string | null): ResourceT
 	const extension = fileName?.split('.').pop()?.toLowerCase();
 
 	if (extension === 'csv') return 'CSV';
+	if (extension === 'xls' || extension === 'xlsx') return 'XLSX';
 	if (extension === 'doc' || extension === 'docx') return 'DOCX';
+	if (extension === 'ppt' || extension === 'pptx') return 'PPTX';
+	if (extension === 'txt') return 'TXT';
+	if (extension === 'png') return 'PNG';
+	if (extension === 'jpg' || extension === 'jpeg') return 'JPG';
 	return 'PDF';
 }
 

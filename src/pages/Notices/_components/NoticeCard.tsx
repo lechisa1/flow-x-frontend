@@ -41,7 +41,7 @@ export default function NoticeCard({ notice }: NoticeCardProps) {
               {notice.title}
             </h4>
           </div>
-          <p className="text-xs text-gray-500 line-clamp-2 mb-2">{notice.description}</p>
+          <p className="text-xs font-normal text-gray-500 line-clamp-2 mb-2">{notice.description}</p>
         </div>
         <span className={`px-2 py-1 rounded-full text-[10px] font-semibold border ${getPriorityColor(notice.priority)} ml-2 flex-none`}>
           {notice.priority}

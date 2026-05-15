@@ -207,7 +207,7 @@ export default function Forum() {
 
         {filteredPosts.length === 0 && (
           <div className="bg-white rounded-2xl border border-slate-100 p-12 shadow-sm text-center">
-            <p className="text-slate-400 italic">No forum posts found matching your criteria.</p>
+            <p className="text-slate-400">No forum posts found matching your criteria.</p>
           </div>
         )}
       </div>
