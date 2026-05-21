@@ -1,5 +1,4 @@
-import React from 'react';
-import { LucideIcon } from 'lucide-react';
+import React, { ComponentType, SVGProps } from 'react';
 
 interface ServiceButtonProps {
   label: string;
