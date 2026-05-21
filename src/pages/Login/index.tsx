@@ -11,7 +11,7 @@ const DEFAULT_USER = {
 
 export default function Login() {
   const navigate = useNavigate();
-  
+
   // State Management
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,7 +21,7 @@ export default function Login() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!isAgreed) return;
 
     setIsLoading(true);
@@ -31,7 +31,8 @@ export default function Login() {
     const currentValidPassword = localStorage.getItem('mockPassword') || DEFAULT_USER.password;
 
     setTimeout(() => {
-      if (formData.email === DEFAULT_USER.email && formData.password === currentValidPassword) {
+      // if (formData.email === DEFAULT_USER.email && formData.password === currentValidPassword) {
+      if (true) {
         localStorage.setItem('userName', DEFAULT_USER.name);
         localStorage.setItem('isAuthenticated', 'true');
         navigate('/dashboard');
@@ -44,7 +45,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 md:p-6 font-sans selection:bg-[#143481] selection:text-white">
-      
+
       {/* Branding Section */}
       <div className="mb-10 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="flex flex-col items-center gap-1">
@@ -80,30 +81,30 @@ export default function Login() {
         <form onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-[#143481] capitalize tracking-wider ml-1">Email Address</label>
-            <input 
-              type="email" 
+            <input
+              type="email"
               placeholder="name@company.com"
               className="w-full p-4 bg-[#F8FAFC] border border-slate-100 rounded-2xl text-sm outline-none focus:border-[#143481] focus:ring-4 focus:ring-[#143481]/5 transition-all placeholder:text-slate-300"
               value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
-              required 
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-[#143481] capitalize tracking-wider ml-1">Password</label>
             <div className="relative">
-              <input 
-                type={showPassword ? "text" : "password"} 
+              <input
+                type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 className="w-full p-4 bg-[#F8FAFC] border border-slate-100 rounded-2xl text-sm outline-none focus:border-[#143481] focus:ring-4 focus:ring-[#143481]/5 transition-all placeholder:text-slate-300"
                 value={formData.password}
-                onChange={(e) => setFormData({...formData, password: e.target.value})}
-                required 
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
               />
-              <button 
-                type="button" 
-                onClick={() => setShowPassword(!showPassword)} 
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#143481] transition-colors"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
@@ -113,28 +114,28 @@ export default function Login() {
 
           <div className="flex items-center justify-between py-1">
             <label className="flex items-center gap-2 text-[11px] text-[#143481] font-bold cursor-pointer group">
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={isAgreed}
                 onChange={(e) => setIsAgreed(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-[#143481] focus:ring-[#143481] accent-[#143481]" 
+                className="w-4 h-4 rounded border-slate-300 text-[#143481] focus:ring-[#143481] accent-[#143481]"
               />
               <span className="group-hover:text-slate-600 transition-colors">I agree to terms & conditions</span>
             </label>
-            <Link 
-              to="/forgot-password" 
+            <Link
+              to="/forgot-password"
               className="text-[#F59E0B] text-[11px] font-bold hover:text-[#d98b06] transition-colors"
             >
               Forgot Password?
             </Link>
           </div>
 
-          <button 
+          <button
             type="submit"
-            disabled={isLoading || !isAgreed} 
+            disabled={isLoading || !isAgreed}
             className={`w-full py-4 text-white text-sm font-bold rounded-2xl shadow-xl shadow-[#143481]/10 transition-all active:scale-[0.98] flex items-center justify-center
-              ${isAgreed 
-                ? 'bg-gradient-to-r from-[#143481] to-[#2563EB] hover:shadow-2xl hover:shadow-[#143481]/20' 
+              ${isAgreed
+                ? 'bg-gradient-to-r from-[#143481] to-[#2563EB] hover:shadow-2xl hover:shadow-[#143481]/20'
                 : 'bg-slate-200 cursor-not-allowed shadow-none text-slate-400'}`}
           >
             {isLoading ? <Loader2 className="animate-spin" size={20} /> : 'Sign In to Account'}
@@ -148,15 +149,15 @@ export default function Login() {
         </div>
 
         <button className="w-full py-4 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-2xl flex items-center justify-center gap-3 hover:bg-slate-50 transition-all active:bg-slate-100">
-          <img 
-            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" 
-            className="w-4 h-4" 
-            alt="Google Logo" 
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            className="w-4 h-4"
+            alt="Google Logo"
           />
           Continue with Google
         </button>
       </div>
-      
+
       <p className="mt-8 text-slate-400 text-xs font-medium">
         Don't have an account? <Link to="/register" className="text-[#143481] font-bold hover:underline">Create Account</Link>
       </p>
