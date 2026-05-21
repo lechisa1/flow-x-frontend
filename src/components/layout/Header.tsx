@@ -1,6 +1,17 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bell, X, LogOut, User, Settings } from 'lucide-react';
+import { Search, Bell, X, LogOut, User, Settings, FileText, Users, ClipboardList, MessageCircle, Shield, Database, MessageSquare, LayoutDashboard } from 'lucide-react';
+import GlobalSearchModal from './GlobalSearchModal';
+import { RESOURCE_MOCK } from '../../pages/Resources/_data/resourceMock';
+import { USER_DATA } from '../../pages/Users/userData';
+import { TASK_MOCK } from '../../pages/Tasks/_data/taskMock';
+import { FORUM_POSTS } from '../../pages/Forum/_data/forumPosts';
+import { activeAnnouncements, myNotices, managerNotices } from '../../pages/Notices/_data/notices';
+import { mockRoles } from '../../pages/Roles/roleData';
+import { BASE_DATA_MOCK } from '../../pages/Data/baseDataMock';
+import { INITIAL_CONTACTS, INITIAL_FILES } from '../../pages/Communication/data/mockData';
+import type { Contact, FileItem } from '../../types/chattypes';
+import type { GlobalSearchResultGroup } from './GlobalSearchModal';
 
 interface HeaderProps {
   toggleSidebar: () => void;
@@ -20,6 +31,8 @@ export default function Header({ toggleSidebar }: HeaderProps) {
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const notificationRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -93,6 +106,187 @@ export default function Header({ toggleSidebar }: HeaderProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowSearchModal(false);
+      }
+    };
+
+    if (showSearchModal) {
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [showSearchModal]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const matchesQuery = (value: string) => value.toLowerCase().includes(normalizedQuery);
+  const isContact = (item: Contact | FileItem): item is Contact =>
+    item.type === 'individual' || item.type === 'group';
+
+  const searchGroups = useMemo<GlobalSearchResultGroup[]>(() => {
+    if (!normalizedQuery) {
+      return [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, items: [] },
+        { id: 'resources', label: 'Resources', icon: FileText, items: [] },
+        { id: 'users', label: 'Users', icon: Users, items: [] },
+        { id: 'tasks', label: 'Tasks', icon: ClipboardList, items: [] },
+        { id: 'forum', label: 'Forum', icon: MessageCircle, items: [] },
+        { id: 'notices', label: 'Notices', icon: Bell, items: [] },
+        { id: 'roles', label: 'Roles', icon: Shield, items: [] },
+        { id: 'data', label: 'Data', icon: Database, items: [] },
+        { id: 'communication', label: 'Communication', icon: MessageSquare, items: [] },
+        { id: 'settings', label: 'Settings', icon: Settings, items: [] },
+      ];
+    }
+
+    const resourceItems = RESOURCE_MOCK.filter((resource) =>
+      [resource.title, resource.summary, resource.tags]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedQuery)
+    )
+      .slice(0, 6)
+      .map((resource) => ({
+        id: resource.id,
+        title: resource.title,
+        subtitle: resource.summary,
+        route: '/resources',
+      }));
+
+    const userItems = USER_DATA.filter((user) =>
+      [user.name, user.email, user.department, user.role]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedQuery)
+    )
+      .slice(0, 6)
+      .map((user) => ({
+        id: user.id,
+        title: user.name,
+        subtitle: [user.email, user.department].filter(Boolean).join(' • '),
+        route: '/users',
+      }));
+
+    const taskItems = TASK_MOCK.filter((task) =>
+      [task.title, task.description, task.status, task.priority]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedQuery)
+    )
+      .slice(0, 6)
+      .map((task) => ({
+        id: task.id,
+        title: task.title,
+        subtitle: `${task.priority} • ${task.status}`,
+        route: '/tasks',
+      }));
+
+    const forumItems = FORUM_POSTS.filter((post) =>
+      [post.title, post.description, post.author, post.category, post.status]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(normalizedQuery)
+    )
+      .slice(0, 6)
+      .map((post) => ({
+        id: post.id,
+        title: post.title,
+        subtitle: `${post.category} • ${post.author}`,
+        route: '/forum',
+      }));
+
+    const noticeItems = ([...myNotices, ...activeAnnouncements, ...managerNotices] as Array<{
+      id: string;
+      title: string;
+      description?: string;
+      category?: string;
+      author?: string;
+    }>)
+      .filter((notice) =>
+        [notice.title, notice.description, notice.category, notice.author]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(normalizedQuery)
+      )
+      .slice(0, 6)
+      .map((notice) => ({
+        id: notice.id,
+        title: notice.title,
+        subtitle: notice.category || notice.author || 'Notice',
+        route: '/notices',
+      }));
+
+    const roleItems = mockRoles
+      .filter((role) => [role.name, role.description].join(' ').toLowerCase().includes(normalizedQuery))
+      .slice(0, 6)
+      .map((role) => ({
+        id: role.id,
+        title: role.name,
+        subtitle: role.description,
+        route: '/roles',
+      }));
+
+    const baseDataItems = Object.entries(BASE_DATA_MOCK)
+      .flatMap(([groupKey, records]) =>
+        records.map((record) => ({
+          id: `${groupKey}-${record.id}`,
+          title: record.title,
+          subtitle: record.description,
+          route: '/data',
+        }))
+      )
+      .filter((item) => matchesQuery(`${item.title} ${item.subtitle ?? ''}`))
+      .slice(0, 6);
+
+    const communicationRecords = [...INITIAL_CONTACTS, ...INITIAL_FILES] as Array<Contact | FileItem>;
+    const communicationItems = communicationRecords
+      .filter((item) => matchesQuery(item.name))
+      .slice(0, 6)
+      .map((item) => ({
+        id: item.id,
+        title: item.name,
+        subtitle: isContact(item)
+          ? item.memberCount
+            ? `${item.memberCount} members`
+            : item.role || 'Contact'
+          : item.type,
+        route: '/communication',
+      }));
+
+    const settingsItems = [
+      { id: 'profile', title: 'Profile', subtitle: 'Account profile and identity', route: '/settings?view=account' },
+      { id: 'personal', title: 'Personal Information', subtitle: 'Contact details and bio', route: '/settings' },
+      { id: 'permissions', title: 'Role & Permissions', subtitle: 'Access rights and role settings', route: '/settings' },
+      { id: 'notifications', title: 'Notification Preferences', subtitle: 'Channels and alerts', route: '/settings' },
+      { id: 'security', title: 'Security Settings', subtitle: 'Password and login security', route: '/settings' },
+    ].filter((item) => matchesQuery(`${item.title} ${item.subtitle ?? ''}`));
+
+    const dashboardItems = [
+      { id: 'overview', title: 'Overview', subtitle: 'System analytics and highlights', route: '/dashboard' },
+      { id: 'stats', title: 'Stats Summary', subtitle: 'Performance indicators', route: '/dashboard' },
+    ].filter((item) => matchesQuery(`${item.title} ${item.subtitle ?? ''}`));
+
+    return [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, items: dashboardItems },
+      { id: 'resources', label: 'Resources', icon: FileText, items: resourceItems },
+      { id: 'users', label: 'Users', icon: Users, items: userItems },
+      { id: 'tasks', label: 'Tasks', icon: ClipboardList, items: taskItems },
+      { id: 'forum', label: 'Forum', icon: MessageCircle, items: forumItems },
+      { id: 'notices', label: 'Notices', icon: Bell, items: noticeItems },
+      { id: 'roles', label: 'Roles', icon: Shield, items: roleItems },
+      { id: 'data', label: 'Data', icon: Database, items: baseDataItems },
+      { id: 'communication', label: 'Communication', icon: MessageSquare, items: communicationItems },
+      { id: 'settings', label: 'Settings', icon: Settings, items: settingsItems },
+    ];
+  }, [normalizedQuery]);
+
   return (
     <header className="h-[72px] bg-white flex items-center justify-between px-0 sticky top-0 z-10 border-b border-slate-100">
       <div className="flex min-w-0 flex-1 items-center">
@@ -111,9 +305,29 @@ export default function Header({ toggleSidebar }: HeaderProps) {
           <input 
             type="text" 
             placeholder="Search ..." 
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              if (!showSearchModal) {
+                setShowSearchModal(true);
+              }
+            }}
+            onFocus={() => setShowSearchModal(true)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                setShowSearchModal(true);
+              }
+            }}
             className="h-[47px] w-full rounded-[7px] border border-slate-200 bg-white px-5 pr-11 text-[15px] font-light outline-none placeholder:text-slate-300 shadow-[0px_10px_28px_rgba(20,52,129,0.09)]"
           />
-          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
+          <button
+            type="button"
+            onClick={() => setShowSearchModal(true)}
+            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition-colors hover:bg-slate-50"
+            aria-label="Open search"
+          >
+            <Search size={19} />
+          </button>
         </div>
       </div>
 
@@ -236,6 +450,18 @@ export default function Header({ toggleSidebar }: HeaderProps) {
           )}
         </div>
       </div>
+
+      <GlobalSearchModal
+        isOpen={showSearchModal}
+        query={searchQuery}
+        groups={searchGroups}
+        onQueryChange={setSearchQuery}
+        onClose={() => setShowSearchModal(false)}
+        onSelectResult={(route) => {
+          navigate(route);
+          setShowSearchModal(false);
+        }}
+      />
     </header>
   );
 }

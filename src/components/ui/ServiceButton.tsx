@@ -1,9 +1,8 @@
-import React from 'react';
-import { LucideIcon } from 'lucide-react';
+import React, { ComponentType, SVGProps } from 'react';
 
 interface ServiceButtonProps {
   label: string;
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement> & { size?: number | string; strokeWidth?: number | string; fill?: string }>;
   isDouble?: boolean;
 }
 
@@ -18,8 +17,8 @@ export const ServiceButton: React.FC<ServiceButtonProps> = ({ label, icon: Icon,
           <Icon size={15} strokeWidth={2} fill="#143481" className="absolute bottom-0 right-0 text-[#143481]" />
         </div>
       ) : (
-        <Icon size={20} strokeWidth={2.5} fill="#143481" className="text-[#143481]" />
-      )}
+          <Icon size={20} strokeWidth={2.5} fill="#143481" className="text-[#143481]" />
+        )}
     </div>
     <span className="text-[16px] font-semibold text-white tracking-tight">{label}</span>
   </div>
