@@ -14,6 +14,7 @@ import Communication from './pages/Communication';
 import Tasks from './pages/Tasks';
 import Notices from './pages/Notices';
 import Forum from './pages/Forum';
+import ForumPostDetail from './pages/Forum/_components/ForumPostDetail';
 import Resources from './pages/Resources';
 import Users from './pages/Users';
 import Roles from './pages/Roles';
@@ -36,6 +37,7 @@ function App() {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/notices" element={<Notices />} />
           <Route path="/forum" element={<Forum />} />
+          <Route path="/forum/:id" element={<ForumPostDetail />} />
           <Route path="/resources" element={<Resources />} />
 
           {/* Administration & System (Professional Ordering) */}

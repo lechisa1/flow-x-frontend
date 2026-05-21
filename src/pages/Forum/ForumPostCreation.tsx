@@ -4,6 +4,7 @@ import { ArrowLeft, Upload, X, Paperclip } from 'lucide-react';
 export default function ForumPostCreation() {
   const [formData, setFormData] = useState({
     title: '',
+    category: '',
     description: ''
   });
   
@@ -26,7 +27,7 @@ export default function ForumPostCreation() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Post submitted:', formData, attachments);
-    // Handle post submission
+    
   };
 
   return (
@@ -44,25 +45,46 @@ export default function ForumPostCreation() {
         <div className="lg:col-span-2">
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 shadow-lg">
             <div className="space-y-6">
-              {/* Title */}
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">
-                  Title <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  required
-                  className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                  placeholder="Enter your post title"
-                />
+              {/* Title + Category row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-[#1E3A8A] mb-2">
+                    Title <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none bg-slate-50"
+                    placeholder="title of the Forum"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-[#1E3A8A] mb-2">
+                    Category
+                  </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                    className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none bg-slate-50 text-slate-600"
+                  >
+                    <option value="">e.g., Task, Idea, Issue, Knowledge Sharing</option>
+                    <option value="Technology & Society">Technology &amp; Society</option>
+                    <option value="Machine Learning">Machine Learning</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Community">Community</option>
+                    <option value="General">General</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">
+                <label className="block text-sm font-bold text-[#1E3A8A] mb-2">
                   Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -70,7 +92,7 @@ export default function ForumPostCreation() {
                   value={formData.description}
                   onChange={handleInputChange}
                   required
-                  rows={8}
+                  rows={16}
                   className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
                   placeholder="Write your post content in detail..."
                 />
@@ -78,7 +100,7 @@ export default function ForumPostCreation() {
 
               {/* Attachments */}
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">
+                <label className="block text-sm font-bold text-[#1E3A8A] mb-2">
                   Attachments
                 </label>
                 <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
@@ -123,15 +145,17 @@ export default function ForumPostCreation() {
               <div className="flex gap-4 pt-4">
                 <button
                   type="button"
-                  className="flex-1 px-6 py-3 border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50 transition-colors"
+                  className="flex-1 px-6 py-3 border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
+                  onClick={() => console.log('Draft saved:', formData)}
                 >
-                  Cancel
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Save Draft
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  className="flex-1 px-6 py-3 bg-[#1E3A8A] text-white rounded-lg font-bold hover:bg-[#142a63] transition-colors"
                 >
-                  Submit
+                  submit
                 </button>
               </div>
             </div>

@@ -10,7 +10,6 @@ import {
   DragOverlay,
   pointerWithin,
   rectIntersection,
-  UniqueIdentifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,

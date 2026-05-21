@@ -24,7 +24,7 @@ export default function MainLayout() {
             'min-h-0' allows flex children to shrink below their content size,
             preventing the page from expanding vertically.
         */}
-        <main className="flex-1 flex flex-col min-h-0 overflow-auto ">
+        <main id="main-scroll" className="flex-1 flex flex-col min-h-0 overflow-auto ">
           <Outlet />
         </main>
       </div>

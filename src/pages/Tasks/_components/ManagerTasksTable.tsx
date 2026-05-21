@@ -36,11 +36,7 @@ interface ManagerTasksTableProps {
   onNewTask: () => void;
 }
 
-const avatarColors: Record<string, string> = {
-  '1': 'bg-gradient-to-br from-amber-400 to-orange-500',
-  '2': 'bg-gradient-to-br from-teal-400 to-cyan-600',
-  '3': 'bg-gradient-to-br from-purple-500 to-indigo-600',
-};
+
 
 export default function ManagerTasksTable({
   tasks,
