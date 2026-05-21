@@ -7,7 +7,7 @@ export default function ForumPostCreation() {
     category: '',
     description: ''
   });
-  
+
   const [attachments, setAttachments] = useState<File[]>([]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -27,18 +27,18 @@ export default function ForumPostCreation() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log('Post submitted:', formData, attachments);
-    
+
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+    <div className="p-6">
       {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
+      {/* <div className="flex items-center gap-4 mb-8">
         <button className="text-[#1E3A8A] hover:bg-white/50 p-2 rounded-lg transition-colors backdrop-blur-sm">
           <ArrowLeft size={20} />
         </button>
         <h1 className="text-2xl font-bold text-[#1E3A8A]">Post Creation</h1>
-      </div>
+      </div> */}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
         {/* Form Section */}
@@ -148,7 +148,7 @@ export default function ForumPostCreation() {
                   className="flex-1 px-6 py-3 border border-slate-300 text-slate-700 rounded-lg font-medium hover:bg-slate-50 transition-colors flex items-center justify-center gap-2"
                   onClick={() => console.log('Draft saved:', formData)}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>
                   Save Draft
                 </button>
                 <button
@@ -166,7 +166,7 @@ export default function ForumPostCreation() {
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl p-6 shadow-lg sticky top-6">
             <h3 className="font-bold text-slate-800 mb-4">Required Fields Information</h3>
-            
+
             <div className="space-y-4">
               <div className="border-l-4 border-blue-500 pl-4">
                 <h4 className="font-bold text-slate-700 mb-1">Request for Forum Creation</h4>
