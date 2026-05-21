@@ -28,7 +28,7 @@ export default function Login() {
     setError('');
 
     // Check for a password reset in this session, otherwise use default
-    const currentValidPassword = localStorage.getItem('mockPassword') || DEFAULT_USER.password;
+    // const currentValidPassword = localStorage.getItem('mockPassword') || DEFAULT_USER.password;
 
     setTimeout(() => {
       // if (formData.email === DEFAULT_USER.email && formData.password === currentValidPassword) {
