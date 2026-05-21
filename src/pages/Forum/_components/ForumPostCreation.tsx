@@ -24,7 +24,7 @@ export default function ForumPostCreation({ onCancel, onSubmit }: ForumPostCreat
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
-  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [, setCoverImage] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -38,6 +38,7 @@ export default function ForumPostCreation({ onCancel, onSubmit }: ForumPostCreat
     const file = e.target.files?.[0];
     if (!file) return;
     setCoverImage(file);
+
     setCoverPreview(URL.createObjectURL(file));
   };
 
