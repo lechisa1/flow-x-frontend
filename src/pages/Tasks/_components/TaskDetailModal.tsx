@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Calendar, User, Search, ChevronDown, UserPlus } from 'lucide-react';
+import { X, User, Search, ChevronDown, UserPlus } from 'lucide-react';
 
 interface Task {
   id: string;

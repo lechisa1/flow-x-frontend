@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CheckSquare, Pencil, Trash2, Eye, Calendar, Tag, Clock } from 'lucide-react';
 import { MyNotice } from '../_data/notices';
 
@@ -6,10 +6,16 @@ interface MyNoticeCardProps {
   notice: MyNotice;
   onEdit?: (n: MyNotice) => void;
   onDelete?: (n: MyNotice) => void;
-  onDetail?: (n: MyNotice) => void;
 }
 
-export default function MyNoticeCard({ notice, onEdit, onDelete, onDetail }: MyNoticeCardProps) {
+export default function MyNoticeCard({ notice, onEdit, onDelete }: MyNoticeCardProps) {
+  const [expanded, setExpanded] = useState(false);
+
+  /* Estimate whether description needs a "more" button.
+     We use a character threshold — anything over ~180 chars likely wraps past 3 lines. */
+  const THRESHOLD = 180;
+  const isLong = notice.description.length > THRESHOLD;
+
   return (
     <div className="bg-white rounded-2xl border drop-shadow-md hover:shadow-md transition-all duration-200 px-6 py-5 flex flex-col gap-3">
 
@@ -25,9 +31,24 @@ export default function MyNoticeCard({ notice, onEdit, onDelete, onDetail }: MyN
         )}
       </div>
 
-      <p className="text-sm font-normal text-gray-500 leading-relaxed line-clamp-2">
-        {notice.description}
-      </p>
+      {/* Description — clamped to 3 lines unless expanded */}
+      <div>
+        <p
+          className={`text-sm font-normal text-gray-500 leading-relaxed transition-all duration-200 ${
+            expanded ? '' : 'line-clamp-3'
+          }`}
+        >
+          {notice.description}
+        </p>
+        {isLong && (
+          <button
+            onClick={() => setExpanded((v) => !v)}
+            className="mt-1 text-xs font-semibold text-[#143481] hover:underline focus:outline-none"
+          >
+            {expanded ? 'less' : 'more'}
+          </button>
+        )}
+      </div>
 
       <div className="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap">
         <Calendar size={14} className="flex-none" />
@@ -58,13 +79,6 @@ export default function MyNoticeCard({ notice, onEdit, onDelete, onDetail }: MyN
           >
             <Trash2 size={12} />
             Delete
-          </button>
-
-          <button
-            onClick={() => onDetail?.(notice)}
-            className="text-xs font-semibold text-[#F97316] hover:underline transition-all px-1"
-          >
-            Detail
           </button>
         </div>
 

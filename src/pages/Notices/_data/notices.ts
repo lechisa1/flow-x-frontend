@@ -18,7 +18,7 @@ export const myNotices: MyNotice[] = [
     id: '1',
     title: 'Team building offsite',
     description:
-      'Outdoor activities Friday 26th. Lunch provided. Join us for an exciting day of fun, food, and team collaboration.',
+      'Outdoor activities are planned for Friday the 26th. Lunch will be fully provided by the organization. Join us for an exciting, full-day event packed with team challenges, collaborative problem-solving exercises, fun sports activities, and a relaxed group dinner. All departments are encouraged to attend and participate actively.',
     publishedAt: 'May 6, 2026, 09:39 AM',
     category: 'Event',
     expiresAt: 'May 14, 2026, 09:39 AM',
@@ -29,7 +29,7 @@ export const myNotices: MyNotice[] = [
     id: '2',
     title: 'Cafeteria menu update',
     description:
-      "New healthy bowls & salads, starting May. We've added vegan options and fresh smoothies to the daily menu.",
+      "New healthy bowls & salads are now available starting this May. We've added fully vegan options, fresh seasonal smoothies, and a rotating weekly special to the daily menu. The cafeteria will also be open 30 minutes earlier each morning to accommodate early arrivals.",
     publishedAt: 'May 5, 2026, 09:39 AM',
     category: 'Announcement',
     expiresAt: 'May 14, 2026, 09:39 AM',
@@ -50,7 +50,7 @@ export const myNotices: MyNotice[] = [
     id: '4',
     title: 'Library Books Return Reminder',
     description:
-      'All borrowed library books must be returned by December 18th. Late returns will incur a fine. Contact the librarian for renewals.',
+      'All borrowed library books must be returned by December 18th. Late returns will incur a daily fine starting from the 19th. If you need a renewal or extension, please contact the librarian in person or via the internal portal before the deadline to avoid any penalty charges.',
     publishedAt: 'May 3, 2026, 08:00 AM',
     category: 'Library',
     expiresAt: 'Dec 18, 2026, 08:00 AM',

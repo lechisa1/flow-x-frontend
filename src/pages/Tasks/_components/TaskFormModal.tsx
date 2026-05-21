@@ -43,7 +43,7 @@ const avatarBg: Record<string, string> = {
   '5': '#14B8A6',
 };
 
-const TODAY = new Date().toISOString().split('T')[0];
+
 
 export default function TaskFormModal({ task, isOpen, onClose, onSave }: TaskFormModalProps) {
   const isEditMode = task !== null;

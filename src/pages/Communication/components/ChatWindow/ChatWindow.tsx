@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
-import { Paperclip,ArrowLeftRight, MoveRight, MoveLeft, Search, Edit2, X } from 'lucide-react'; 
+import { Paperclip, ArrowLeftRight, Search, Edit2, X } from 'lucide-react';
 import { Message, Contact, FileItem } from '../../../../types/chattypes';
 import { USER_DATA } from '../../../Users/userData';
 import { MessageCard } from '../MessageCard';

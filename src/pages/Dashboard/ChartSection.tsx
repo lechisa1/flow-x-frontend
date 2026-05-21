@@ -1,6 +1,6 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { HelpCircle, Calendar, MoreHorizontal, ChevronDown } from 'lucide-react';
+import { HelpCircle, Calendar } from 'lucide-react';
 
 const chartData = [
   { name: 'Jan.', current: 300, previous: 400 },

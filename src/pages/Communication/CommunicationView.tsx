@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { ChatSidebar } from './components/ChatSidebar/ChatSidebar';
 import { ChatWindow } from './components/ChatWindow/ChatWindow';
 import { ResourceSidebar } from './components/ResourceSidebar';
@@ -14,7 +14,7 @@ import { SIDEBAR_CONTACTS as INITIAL_SIDEBAR_CONTACTS } from './data/communicati
 
 const CommunicationView: React.FC = () => {
   const [contacts, setContacts] = useState<Contact[]>(INITIAL_SIDEBAR_CONTACTS);
-  const [sharedFiles, setSharedFiles] = useState<FileItem[]>(MOCK_FILES);
+  const [sharedFiles] = useState<FileItem[]>(MOCK_FILES);
 
   const { 
     activeChat, 
