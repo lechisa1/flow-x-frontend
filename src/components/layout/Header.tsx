@@ -4,8 +4,7 @@ import { Search, Bell, X, LogOut, User, Settings, FileText, Users, ClipboardList
 import GlobalSearchModal from './GlobalSearchModal';
 import { RESOURCE_MOCK } from '../../pages/Resources/_data/resourceMock';
 import { USER_DATA } from '../../pages/Users/userData';
-import { TASK_MOCK } from '../../pages/Tasks/_data/taskMock';
-import { FORUM_POSTS } from '../../pages/Forum/_data/forumPosts';
+import { MOCK_POSTS } from '../../pages/Forum/_components/forumData';
 import { activeAnnouncements, myNotices, managerNotices } from '../../pages/Notices/_data/notices';
 import { mockRoles } from '../../pages/Roles/roleData';
 import { BASE_DATA_MOCK } from '../../pages/Data/baseDataMock';
@@ -25,6 +24,91 @@ interface Notification {
   time: string;
   icon: string;
 }
+
+interface SearchTaskItem {
+  id: string;
+  title: string;
+  description: string;
+  priority: string;
+  status: string;
+}
+
+interface SearchForumPostItem {
+  id: string;
+  title: string;
+  description: string;
+  author: string;
+  category: string;
+  status: string;
+}
+
+const TASK_MOCK: SearchTaskItem[] = [
+  {
+    id: '1',
+    title: 'EIC Project phase II',
+    description: 'Build secure login, registration, and role-based access control for users.',
+    priority: 'High',
+    status: 'Todo',
+  },
+  {
+    id: '2',
+    title: 'Database Design',
+    description: 'Create optimized database structure for users, tasks, and system data.',
+    priority: 'Medium',
+    status: 'In Progress',
+  },
+  {
+    id: '3',
+    title: 'Predictive Model Development',
+    description: 'Build models to predict outcomes using historical data.',
+    priority: 'Low',
+    status: 'Todo',
+  },
+  {
+    id: '4',
+    title: 'NLP Processing Pipeline',
+    description: 'Develop text analysis system for classification and sentiment analysis.',
+    priority: 'Low',
+    status: 'Completed',
+  },
+  {
+    id: '5',
+    title: 'UI/UX Design Review',
+    description: 'Review and improve user interface design for better user experience.',
+    priority: 'Medium',
+    status: 'Todo',
+  },
+  {
+    id: '6',
+    title: 'API Documentation',
+    description: 'Create comprehensive API documentation for all endpoints.',
+    priority: 'High',
+    status: 'In Progress',
+  },
+  {
+    id: '7',
+    title: 'Testing Suite Setup',
+    description: 'Set up automated testing suite with unit and integration tests.',
+    priority: 'Medium',
+    status: 'Todo',
+  },
+  {
+    id: '8',
+    title: 'Performance Optimization',
+    description: 'Optimize application performance and reduce load times.',
+    priority: 'Low',
+    status: 'Completed',
+  },
+];
+
+const FORUM_POSTS: SearchForumPostItem[] = MOCK_POSTS.map((post) => ({
+  id: post.id,
+  title: post.title,
+  description: post.excerpt || post.content,
+  author: post.author,
+  category: post.category,
+  status: 'Published',
+}));
 
 export default function Header({ toggleSidebar }: HeaderProps) {
   const userName = localStorage.getItem('userName') || "Samson K.";
