@@ -1,5 +1,6 @@
 import { Announcement } from '../_components/AnnouncementCard';
 import { ManagerNotice } from '../_components/ManagerNoticeCard';
+import { BackendNotice } from '../../../api/services/notices.service';
 
 /* ─── Expert: My Notices ──────────────────────────────── */
 export interface MyNotice {
@@ -8,9 +9,18 @@ export interface MyNotice {
   description: string;
   publishedAt: string;
   category: string;
+  categoryId: string; // Added for filtering
   expiresAt: string;
   isActive?: boolean;
   views?: number;
+  targets?: Array<{
+    target_id: string;
+    org_node_id: string;
+    role_id: string;
+    target_type: string;
+    org_node_name: string;
+    role_name: string;
+  }>;
 }
 
 export const myNotices: MyNotice[] = [
@@ -21,6 +31,7 @@ export const myNotices: MyNotice[] = [
       'Outdoor activities are planned for Friday the 26th. Lunch will be fully provided by the organization. Join us for an exciting, full-day event packed with team challenges, collaborative problem-solving exercises, fun sports activities, and a relaxed group dinner. All departments are encouraged to attend and participate actively.',
     publishedAt: 'May 6, 2026, 09:39 AM',
     category: 'Event',
+    categoryId: 'event-1',
     expiresAt: 'May 14, 2026, 09:39 AM',
     isActive: true,
     views: 11,
@@ -32,6 +43,7 @@ export const myNotices: MyNotice[] = [
       "New healthy bowls & salads are now available starting this May. We've added fully vegan options, fresh seasonal smoothies, and a rotating weekly special to the daily menu. The cafeteria will also be open 30 minutes earlier each morning to accommodate early arrivals.",
     publishedAt: 'May 5, 2026, 09:39 AM',
     category: 'Announcement',
+    categoryId: 'announcement-1',
     expiresAt: 'May 14, 2026, 09:39 AM',
     isActive: true,
     views: 11,
@@ -43,6 +55,7 @@ export const myNotices: MyNotice[] = [
       'Mandatory cybersecurity training session scheduled for all staff. Covers phishing, password hygiene, and data protection.',
     publishedAt: 'May 4, 2026, 10:00 AM',
     category: 'HR',
+    categoryId: 'hr-1',
     expiresAt: 'May 20, 2026, 10:00 AM',
     views: 8,
   },
@@ -53,12 +66,88 @@ export const myNotices: MyNotice[] = [
       'All borrowed library books must be returned by December 18th. Late returns will incur a daily fine starting from the 19th. If you need a renewal or extension, please contact the librarian in person or via the internal portal before the deadline to avoid any penalty charges.',
     publishedAt: 'May 3, 2026, 08:00 AM',
     category: 'Library',
+    categoryId: 'library-1',
     expiresAt: 'Dec 18, 2026, 08:00 AM',
     views: 5,
   },
 ];
 
-/* ─── Active Announcements (shared both views) ───────── */
+/* ─── Transform backend notice to MyNotice ───────────────── */
+export const transformNoticeToMyNotice = (notice: BackendNotice): MyNotice => ({
+  id: notice.notice_id,
+  title: notice.title,
+  description: notice.content,
+  publishedAt: notice.published_at ? new Date(notice.published_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) : '',
+  category: notice.category?.category_name || '',
+  categoryId: notice.category?.category_id || '',
+  expiresAt: notice.expires_at ? new Date(notice.expires_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) : '',
+  isActive: notice.is_active,
+  views: notice.view_count,
+  targets: notice.targets,
+});
+
+/* ─── Transform backend notice to Announcement ──────────── */
+export const transformNoticeToAnnouncement = (notice: BackendNotice): Announcement => ({
+  id: notice.notice_id,
+  title: notice.title,
+  description: notice.content,
+  timeAgo: notice.published_at ? new Date(notice.published_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }) : '',
+  publishedAt: notice.published_at ? new Date(notice.published_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) : '',
+  author: notice.published_by?.full_name || '',
+  expiresAt: notice.expires_at ? new Date(notice.expires_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) : '',
+});
+
+/* ─── Transform backend notice to ManagerNotice ───────────── */
+export const transformNoticeToManagerNotice = (notice: BackendNotice): ManagerNotice => ({
+  id: notice.notice_id,
+  title: notice.title,
+  description: notice.content,
+  timeAgo: notice.published_at ? new Date(notice.published_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }) : '',
+  date: notice.published_at ? new Date(notice.published_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }) : '',
+  category: notice.category?.category_name || '',
+  isActive: notice.is_active,
+  views: notice.view_count,
+});
+
+/* ─── Active Announcements (shared both views) ────────── */
 export const activeAnnouncements: Announcement[] = [
   {
     id: '1',

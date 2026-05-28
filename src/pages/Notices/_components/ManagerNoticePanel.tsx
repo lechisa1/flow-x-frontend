@@ -1,27 +1,43 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Search, ChevronDown, Megaphone } from 'lucide-react';
 import ManagerNoticeCard from './ManagerNoticeCard';
 import NoticeStats from './NoticeStats';
 import CreateNoticeForm from './CreateNoticeForm';
 import ActiveAnnouncementsPanel from './ActiveAnnouncementsPanel';
-import { managerNotices, FILTER_OPTIONS } from '../_data/notices';
+import { managerNotices, FILTER_OPTIONS, transformNoticeToManagerNotice } from '../_data/notices';
+import { noticesService } from '../../../api/services/notices.service';
 
 export default function ManagerNoticePanel() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const [filterOpen, setFilterOpen] = useState(false);
+  const [notices, setNotices] = useState(managerNotices);
+
+  const fetchNotices = async () => {
+    try {
+      const response = await noticesService.getAll();
+      const transformed = response.map(transformNoticeToManagerNotice);
+      setNotices(transformed);
+    } catch (error) {
+      console.error('Failed to fetch notices:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotices();
+  }, []);
 
   const filteredNotices = useMemo(
     () =>
-      managerNotices.filter((n) => {
+      notices.filter((n) => {
         const matchSearch =
           n.title.toLowerCase().includes(search.toLowerCase()) ||
           n.description.toLowerCase().includes(search.toLowerCase());
         const matchFilter = filter === 'All' || n.category === filter;
         return matchSearch && matchFilter;
       }),
-    [search, filter],
+    [search, filter, notices],
   );
 
   return (
@@ -33,8 +49,10 @@ export default function ManagerNoticePanel() {
           <div className="flex-1 bg-white border rounded-2xl overflow-hidden flex flex-col">
             <CreateNoticeForm
               onClose={() => setShowCreateForm(false)}
-              onSubmit={() => setShowCreateForm(false)}
-              onDraft={() => setShowCreateForm(false)}
+              onSuccess={() => {
+                setShowCreateForm(false);
+                fetchNotices();
+              }}
             />
           </div>
         ) : (

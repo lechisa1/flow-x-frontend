@@ -35,10 +35,11 @@ export interface Contact {
   type: 'individual' | 'group';
   role?: string;
   avatar?: string;
-  status?: 'Active' | 'Inactive' | 'Pending'; // Added 'Pending'
+  status?: 'Active' | 'Inactive' | 'Pending';
   memberCount?: number;
   department?: string;
-  email?: string; 
+  email?: string;
+  phone?: string;
+  unreadCount?: number;
   members?: Contact[]; 
-  
 }

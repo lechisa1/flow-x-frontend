@@ -1,33 +1,47 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import ConfirmDeleteModal from '../../Data/ConfirmDeleteModal';
 import ResourceCard from './ResourceCard';
 import ResourceDetails from './ResourceDetails';
 import ResourceUploadModal from './ResourceUploadModal';
 import {
-  formatFileSize,
-  getResourceTypeFromFileName,
-  nextResourceId,
   RESOURCE_TYPE_OPTIONS,
   type ResourceEntry,
   type ResourceType,
+  transformBackendResource,
 } from '../_data/resourceConfig';
-import { RESOURCE_MOCK } from '../_data/resourceMock';
+import { resourcesService } from '../../../api/services';
+import { Resource } from '../../../api/types/resource.types';
 
 type SortMode = 'none' | 'date' | 'alphabet' | 'type';
 type EditForm = Pick<ResourceEntry, 'title' | 'summary' | 'type' | 'tags'>;
 
 export default function ResourcesPage() {
-  const [resources, setResources] = useState<ResourceEntry[]>(RESOURCE_MOCK);
-  const [selectedResource, setSelectedResource] = useState<ResourceEntry | null>(RESOURCE_MOCK[0]);
+  const [resources, setResources] = useState<ResourceEntry[]>([]);
+  const [selectedResource, setSelectedResource] = useState<ResourceEntry | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortMode, setSortMode] = useState<SortMode>('none');
   const [typeFilter, setTypeFilter] = useState<ResourceType | 'ALL'>('ALL');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<ResourceEntry | null>(null);
   const [resourceToDelete, setResourceToDelete] = useState<ResourceEntry | null>(null);
+  const [backendResources, setBackendResources] = useState<Resource[]>([]);
 
-  const getUpdatedMinutes = (value: string) => {
+useEffect(() => {
+    const fetchResources = async () => {
+      try {
+        const data = await resourcesService.getAll();
+        setBackendResources(data);
+        setResources(data.map(transformBackendResource));
+        setSelectedResource(data.map(transformBackendResource)[0] || null);
+      } catch (err) {
+        console.error('Failed to fetch resources:', err);
+      }
+    };
+    fetchResources();
+  }, []);
+
+   const getUpdatedMinutes = (value: string) => {
     const normalized = value.trim().toLowerCase();
     if (!normalized || normalized === 'just now') return 0;
 
@@ -79,45 +93,67 @@ export default function ResourcesPage() {
     });
   }, [resources, searchTerm, sortMode, typeFilter]);
 
-  const deleteResource = (resourceId: number) => {
-    setResources((current) => {
-      const nextResources = current.filter((resource) => resource.id !== resourceId);
-
-      if (selectedResource?.id === resourceId) {
-        setSelectedResource(nextResources[0] ?? null);
-      }
-
-      return nextResources;
-    });
+  const deleteResource = async (resourceId: string) => {
+    try {
+      await resourcesService.delete(resourceId);
+      setResources((current) => {
+        const nextResources = current.filter((resource) => resource.resourceId !== resourceId);
+        if (selectedResource?.resourceId === resourceId) {
+          setSelectedResource(nextResources[0] ?? null);
+        }
+        return nextResources;
+      });
+      setBackendResources((current) => current.filter((r) => r.resource_id !== resourceId));
+    } catch (err) {
+      console.error('Failed to delete resource:', err);
+    }
   };
 
-  const updateResource = (resourceId: number, form: EditForm) => {
-    setResources((current) =>
-      current.map((resource) =>
-        resource.id === resourceId
+  const updateResource = async (resourceId: string, form: EditForm) => {
+    try {
+      const resource = backendResources.find(r => r.resource_id === resourceId);
+      if (!resource) return;
+
+      const updateData = {
+        title: form.title,
+        description: form.summary,
+        category_ids: resource.categories?.map(c => c.category_id),
+        tags: form.tags ? form.tags.split(',').map(t => t.trim()) : [],
+        is_featured: resource.is_featured,
+        is_public: resource.is_public,
+      };
+
+      await resourcesService.update(resourceId, updateData);
+
+      setResources((current) =>
+        current.map((resource) =>
+          resource.resourceId === resourceId
+            ? {
+                ...resource,
+                ...form,
+                tags: form.tags || undefined,
+                updated: 'Just now',
+              }
+            : resource
+        )
+      );
+      setSelectedResource((current) =>
+        current?.resourceId === resourceId
           ? {
-              ...resource,
+              ...current,
               ...form,
               tags: form.tags || undefined,
               updated: 'Just now',
             }
-          : resource
-      )
-    );
-    setSelectedResource((current) =>
-      current?.id === resourceId
-        ? {
-            ...current,
-            ...form,
-            tags: form.tags || undefined,
-            updated: 'Just now',
-          }
-        : current
-    );
-    setEditingResource(null);
+          : current
+      );
+      setEditingResource(null);
+    } catch (err) {
+      console.error('Failed to update resource:', err);
+    }
   };
 
-  const handleUploadSubmit = (form: {
+  const handleUploadSubmit = async (form: {
     title: string;
     category: string;
     division: string;
@@ -125,20 +161,27 @@ export default function ResourcesPage() {
     description: string;
     file: File | null;
   }) => {
-    const nextResource: ResourceEntry = {
-      id: nextResourceId(resources),
-      title: form.title,
-      summary: form.description || 'New resource added from the upload form.',
-      size: formatFileSize(form.file?.size),
-      author: 'You',
-      updated: 'Just now',
-      type: getResourceTypeFromFileName(form.file?.name),
-      fileName: form.file?.name,
-    };
+    try {
+      const resourceData = {
+        title: form.title,
+        description: form.description || 'New resource added from the upload form.',
+        org_node_id: form.division || undefined,
+        category_ids: form.category ? [form.category] : undefined,
+        tags: form.tags ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : undefined,
+        is_featured: false,
+        is_public: false,
+      };
 
-    setResources((prev) => [nextResource, ...prev]);
-    setSelectedResource(nextResource);
-    setIsUploadOpen(false);
+      const newResource = await resourcesService.create(resourceData, form.file || undefined);
+      const transformed = transformBackendResource(newResource);
+
+      setResources((prev) => [transformed, ...prev]);
+      setBackendResources((prev) => [newResource, ...prev]);
+      setSelectedResource(transformed);
+      setIsUploadOpen(false);
+    } catch (err) {
+      console.error('Failed to create resource:', err);
+    }
   };
 
   return (
@@ -286,11 +329,11 @@ export default function ResourcesPage() {
         onSubmit={handleUploadSubmit}
       />
 
-      {editingResource && (
+{editingResource && (
         <EditResourceModal
           resource={editingResource}
           onClose={() => setEditingResource(null)}
-          onSubmit={(form) => updateResource(editingResource.id, form)}
+          onSubmit={(form) => updateResource(editingResource.resourceId || '', form)}
         />
       )}
 
@@ -303,7 +346,7 @@ export default function ResourcesPage() {
         onCancel={() => setResourceToDelete(null)}
         onConfirm={() => {
           if (resourceToDelete) {
-            deleteResource(resourceToDelete.id);
+            deleteResource(resourceToDelete.resourceId || '');
           }
           setResourceToDelete(null);
         }}

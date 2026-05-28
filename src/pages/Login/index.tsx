@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
-
-// Mock User Data
-const DEFAULT_USER = {
-  email: 'milkijemalkomicha@gmail.com',
-  password: '123456',
-  name: 'Solomon'
-};
+import { authService } from '../../api/services/auth.service';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,29 +13,36 @@ export default function Login() {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({ email: '', password: '' });
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
+   const handleLogin = async (e: React.FormEvent) => {
+     e.preventDefault();
 
-    if (!isAgreed) return;
+     if (!isAgreed) return;
 
-    setIsLoading(true);
-    setError('');
+     setIsLoading(true);
+     setError('');
 
-    // Check for a password reset in this session, otherwise use default
-    // const currentValidPassword = localStorage.getItem('mockPassword') || DEFAULT_USER.password;
+     console.log('Login attempt with:', { email: formData.email, password: formData.password });
 
-    setTimeout(() => {
-      // if (formData.email === DEFAULT_USER.email && formData.password === currentValidPassword) {
-      if (true) {
-        localStorage.setItem('userName', DEFAULT_USER.name);
-        localStorage.setItem('isAuthenticated', 'true');
-        navigate('/dashboard');
-      } else {
-        setError('Invalid email or password. Please try again.');
-        setIsLoading(false);
-      }
-    }, 1500);
-  };
+     try {
+       const response = await authService.login({ email: formData.email, password: formData.password });
+       console.log('Login response:', response);
+if (response.access_token) {
+          localStorage.setItem('token', response.access_token);
+          localStorage.setItem('user_id', response.user.user_id);
+          const userName = response.user.full_name || response.user.username || response.user.email;
+          localStorage.setItem('userName', userName);
+          localStorage.setItem('userEmail', response.user.email);
+          localStorage.setItem('isAuthenticated', 'true');
+          navigate('/dashboard');
+        } else {
+         throw new Error('Login failed: No access token');
+       }
+     } catch (err: any) {
+       console.error('Login error:', err);
+       setError(err.response?.data?.message || err.message || 'Invalid email or password. Please try again.');
+       setIsLoading(false);
+     }
+   };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 md:p-6 font-sans selection:bg-[#143481] selection:text-white">

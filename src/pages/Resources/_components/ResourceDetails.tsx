@@ -1,5 +1,6 @@
 import React from 'react';
 import { getResourceIconPath, type ResourceEntry } from '../_data/resourceConfig';
+import { resourcesService } from '../../../api/services';
 
 type ResourceDetailsProps = {
   resource: ResourceEntry;
@@ -7,6 +8,24 @@ type ResourceDetailsProps = {
 };
 
 export default function ResourceDetails({ resource, onDelete }: ResourceDetailsProps) {
+  const handleDownload = async () => {
+    if (resource.fileId) {
+      try {
+        const blob = await resourcesService.downloadFile(resource.fileId);
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = resource.fileName || 'download';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      } catch (err) {
+        console.error('Download failed:', err);
+      }
+    }
+  };
+
   // Right-hand document preview and actions for the selected resource.
   return (
     <div className="flex min-h-[550px] w-full flex-col rounded-[10px] border border-slate-200 bg-white shadow-none">
@@ -31,21 +50,24 @@ export default function ResourceDetails({ resource, onDelete }: ResourceDetailsP
           <p className="mt-2 w-full text-left text-[19px] leading-6 text-slate-400">{resource.size}</p>
 
           <div className="mt-[29px] flex w-full items-center justify-start gap-1">
-            <button className="-ml-2 inline-flex h-[0px] shrink-0 items-center justify-start gap-1 rounded-[6px] bg-[var(--color-primary)] px-3 text-[16px] font-medium text-white transition-colors hover:opacity-95">
-              <img src="/icons/download_icon.svg" alt="Download" className="h-[120px] w-[170px] object-contain" />
+            <button 
+              onClick={handleDownload}
+              className="-ml-2 inline-flex h-[34px] shrink-0 items-center justify-start gap-1 rounded-[6px] bg-[var(--color-primary)] px-3 text-[16px] font-medium text-white transition-colors hover:opacity-95"
+            >
+              <img src="/icons/download_icon.svg" alt="Download" className="h-[18px] w-[18px] object-contain" />
             </button>
             <div
               aria-hidden
               className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-[var(--color-primary)] pointer-events-none"
             >
-              <img src="/icons/share_icon.svg" alt="Share" className="h-[25px] w-[25px] object-contain text-[var(--color-primary)]" />
+              <img src="/icons/share_icon.svg" alt="Share" className="h-[18px] w-[18px] object-contain text-[var(--color-primary)]" />
             </div>
             <button
               type="button"
               onClick={onDelete}
               className="flex h-[34px] w-[34px] items-center justify-center rounded-[8px] border border-slate-200 text-red-500 transition-colors hover:bg-red-50"
             >
-              <img src="/icons/delete_icon.svg" alt="Delete" className="h-[21px] w-[21px] object-contain text-red-500" />
+              <img src="/icons/delete_icon.svg" alt="Delete" className="h-[18px] w-[18px] object-contain text-red-500" />
             </button>
           </div>
         </div>

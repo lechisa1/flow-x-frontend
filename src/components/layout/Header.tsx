@@ -111,7 +111,8 @@ const FORUM_POSTS: SearchForumPostItem[] = MOCK_POSTS.map((post) => ({
 }));
 
 export default function Header({ toggleSidebar }: HeaderProps) {
-  const userName = localStorage.getItem('userName') || "Samson K.";
+  const userName = localStorage.getItem('userName') || "";
+  const userEmail = localStorage.getItem('userEmail') || "";
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -481,10 +482,10 @@ export default function Header({ toggleSidebar }: HeaderProps) {
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             className="flex cursor-pointer items-center gap-4 transition-opacity hover:opacity-80"
           >
-            <div className="text-right hidden sm:block">
-              <p className="text-[18px] font-text leading-5 text-[#143481]">{userName}</p>
-              <p className="mt-0.5 text-[13px] font-semibold leading-4 text-slate-400">Admin</p>
-            </div>
+<div className="text-right hidden sm:block">
+  <p className="text-[18px] font-text leading-5 text-[#143481]">{userName}</p>
+  <p className="mt-0.5 text-[13px] font-semibold leading-4 text-slate-400">{userEmail}</p>
+</div>
             <img
               src="/icons/profile_icon.svg"
               className="h-[60px] w-[60px] rounded-full border-2 border-[var(--color-primary)] bg-white object-cover shadow-sm"

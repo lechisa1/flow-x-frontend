@@ -1,17 +1,34 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Eye, Pencil, Trash2, PlusCircle } from 'lucide-react';
-import { mockRoles, RoleRecord } from './roleData';
+import { RoleRecord, transformBackendRole } from './roleData';
 import RoleModal from './RoleModal';
 import DataTable from '../../components/common/DataTable';
+import { rolesService } from '../../api/services/roles.service';
 
 export default function Roles() {
-  const [roles, setRoles] = useState<RoleRecord[]>(mockRoles);
+  const [roles, setRoles] = useState<RoleRecord[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<RoleRecord | null>(null);
-  
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        setLoading(true);
+        const response = await rolesService.getAll();
+        const transformedRoles = response.map(transformBackendRole);
+        setRoles(transformedRoles);
+      } catch (error) {
+        console.error('Failed to fetch roles:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRoles();
+  }, []);
 
   const filteredRoles = useMemo(() => {
     return roles.filter(role => 

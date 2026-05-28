@@ -29,7 +29,7 @@ interface ManagerTasksTableProps {
   onTaskSearchChange: (value: string) => void;
   onTaskStatusFilterChange: (value: string) => void;
   onPageChange: (page: number) => void;
-  onTaskView: (task: ExpertTask) => void;
+  onTaskView: (taskId: string) => void;
   onTaskEdit: (task: ExpertTask) => void;
   onTaskDelete: (task: ExpertTask) => void;
   onToggleFlag: (id: string) => void;
@@ -209,7 +209,7 @@ export default function ManagerTasksTable({
 
                   {/* Actions */}
                   <div className="flex justify-end items-center gap-1">
-                    <button onClick={() => onTaskView(task)} className="p-1.5 rounded-lg text-[#143481] hover:bg-blue-50 transition-colors" title="View">
+                    <button onClick={() => onTaskView(task.id)} className="p-1.5 rounded-lg text-[#143481] hover:bg-blue-50 transition-colors" title="View">
                       <Eye size={15} />
                     </button>
                     <button onClick={() => onTaskEdit(task)} className="p-1.5 rounded-lg text-orange-400 hover:bg-orange-50 transition-colors" title="Edit">

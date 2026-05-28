@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { RESOURCE_CATEGORY_OPTIONS, RESOURCE_DIVISION_OPTIONS } from '../_data/resourceConfig';
+import { categoriesService, organizationService } from '../../../api/services';
+import type { Category } from '../../../api/types/resource.types';
 
 type ResourceUploadModalProps = {
   isOpen: boolean;
@@ -17,21 +18,50 @@ type ResourceUploadModalProps = {
 
 const initialForm = {
   title: '',
-  category: 'policy',
-  division: 'operations',
+  category: '',
+  division: '',
   tags: '',
   description: '',
   file: null as File | null,
 };
 
+const renderOrgNodeOptions = (nodes: any[]): React.ReactNode[] => {
+  return nodes.map((node) => (
+    <option key={node.org_node_id} value={node.org_node_id}>
+      {node.node_name}
+    </option>
+  ));
+};
+
 export default function ResourceUploadModal({ isOpen, onClose, onSubmit }: ResourceUploadModalProps) {
   const [form, setForm] = useState(initialForm);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [orgNodes, setOrgNodes] = useState<any[]>([]);
 
-  // Reset the form each time the modal opens so uploads start from a blank state.
   useEffect(() => {
     if (!isOpen) return;
     setForm(initialForm);
+    fetchCategories();
+    fetchOrgNodes();
   }, [isOpen]);
+
+  const fetchCategories = async () => {
+    try {
+      const data = await categoriesService.getAll();
+      setCategories(data);
+    } catch (err) {
+      console.error('Failed to fetch categories:', err);
+    }
+  };
+
+  const fetchOrgNodes = async () => {
+    try {
+      const data = await organizationService.getTree();
+      setOrgNodes(data);
+    } catch (err) {
+      console.error('Failed to fetch org nodes:', err);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -67,9 +97,10 @@ export default function ResourceUploadModal({ isOpen, onClose, onSubmit }: Resou
                   onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
                   className="h-[48px] w-full appearance-none rounded-[8px] border border-transparent bg-[#E9EAEC] px-4 pr-9 text-[14px] text-slate-500 outline-none focus:border-slate-300"
                 >
-                  {RESOURCE_CATEGORY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  <option value="">Select Category</option>
+                  {categories.map((category) => (
+                    <option key={category.category_id} value={category.category_id}>
+                      {category.category_name}
                     </option>
                   ))}
                 </select>
@@ -78,18 +109,15 @@ export default function ResourceUploadModal({ isOpen, onClose, onSubmit }: Resou
             </div>
 
             <div className="space-y-2.5">
-              <label className="block text-[14px] font-medium text-slate-600">Current Division</label>
+              <label className="block text-[14px] font-medium text-slate-600">Organization Node</label>
               <div className="relative">
                 <select
                   value={form.division}
                   onChange={(e) => setForm((prev) => ({ ...prev, division: e.target.value }))}
                   className="h-[48px] w-full appearance-none rounded-[8px] border border-transparent bg-[#E9EAEC] px-4 pr-9 text-[14px] text-slate-500 outline-none focus:border-slate-300"
                 >
-                  {RESOURCE_DIVISION_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
+                  <option value="">Select Node</option>
+                  {renderOrgNodeOptions(orgNodes)}
                 </select>
                 <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13px] text-slate-500">▼</span>
               </div>
@@ -118,7 +146,7 @@ export default function ResourceUploadModal({ isOpen, onClose, onSubmit }: Resou
           </div>
 
           <div className="space-y-2.5">
-            <label className="block text-[14px] font-medium text-slate-600">Upload file (simulated)</label>
+            <label className="block text-[14px] font-medium text-slate-600">Upload file</label>
             <label className="flex min-h-[54px] cursor-pointer items-center gap-5 rounded-[10px] border border-dashed border-slate-400 bg-white px-4 py-2">
               <input
                 type="file"
@@ -151,4 +179,3 @@ export default function ResourceUploadModal({ isOpen, onClose, onSubmit }: Resou
     </div>
   );
 }
-  

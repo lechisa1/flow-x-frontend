@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Reply, Smile, Play, Pause, Check, CheckCheck } from 'lucide-react';
 import { Message } from '../../../types/chattypes';
-import { USER_DATA } from '../../Users/userData';
 import { FileCard } from './FileCard';
 
 interface MessageCardProps {
@@ -15,9 +14,7 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
-  // u2 is the current user ID ('me')
-  const me = USER_DATA.find(u => u.id === 'u2');
-  const displayAvatar = msg.isMe ? me?.avatar : msg.avatar;
+  const displayAvatar = msg.avatar || '';
   const messageDate = new Date(msg.timestamp);
 
   const toggleAudio = () => {
@@ -97,12 +94,12 @@ export const MessageCard: React.FC<MessageCardProps> = ({ msg, onReply, onReact 
               </div>
             )}
             
-            {/* File */}
-            {msg.file && (
+{/* File */}
+            {msg.file && msg.file.name && (
               <div className="mt-2 min-w-[240px]">
-                <FileCard 
+                <FileCard
                   name={msg.file.name}
-                  extension={msg.file.name.split('.').pop() || 'file'}
+                  extension={(msg.file.name || '').split('.').pop() || 'file'}
                   url={msg.file.url}
                 />
               </div>

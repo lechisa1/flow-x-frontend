@@ -1,9 +1,7 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef } from 'react';
 import { Paperclip, ArrowLeftRight, Search, Edit2, X } from 'lucide-react';
 import { Message, Contact, FileItem } from '../../../../types/chattypes';
-import { USER_DATA } from '../../../Users/userData';
 import { MessageCard } from '../MessageCard';
-import { mockMessages } from '../../../../constants/chatData';
 
 interface ChatWindowProps {
   activeChat?: Contact;
@@ -11,12 +9,12 @@ interface ChatWindowProps {
   onSend: (text?: string, file?: FileItem, replyToId?: string, voiceUrl?: string) => void;
   onReaction: (messageId: string, emoji: string) => void;
   onReply: (msg: Message) => void;
-  onSelect: (id: string) => void; 
+  onSelect: (id: string) => void;
   onOpenMembers?: () => void;
 }
-export const ChatWindow: React.FC<ChatWindowProps> = ({ 
-  activeChat, 
-  messages, 
+export const ChatWindow: React.FC<ChatWindowProps> = ({
+  activeChat,
+  messages,
   onSend,
   onReaction,
   onSelect,
@@ -26,16 +24,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [memberSearch, setMemberSearch] = useState('');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isGroupActive = activeChat?.type === 'group';
-
-  const allMessages = useMemo(() => [...mockMessages, ...messages], [messages]);
-
-  const activeMember = useMemo(() => 
-    USER_DATA.find(u => u.id === selectedMemberId), 
-    [selectedMemberId]
-  );
 
   const handleSend = () => {
     if (inputText.trim()) {
@@ -47,7 +38,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
   return (
     <div className="flex h-full overflow-hidden bg-white font-text">
-      {/* COLUMN 2: Member List */}
       {isGroupActive && (
         <aside className="w-72 border-r border-slate-100 flex flex-col bg-white shrink-0">
           <div className="p-5">
@@ -59,9 +49,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={16} />
-              <input 
-                type="text" 
-                placeholder="Find member..." 
+              <input
+                type="text"
+                placeholder="Find member..."
                 className="w-full bg-slate-50 border border-slate-100 rounded-xl py-2.5 pl-10 text-sm outline-none focus:ring-2 ring-[#143481]/5"
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
@@ -69,13 +59,13 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
           </div>
           <div className="flex-1 overflow-y-auto px-3 space-y-1 custom-scrollbar">
-            {USER_DATA.filter(u => u.name.toLowerCase().includes(memberSearch.toLowerCase())).map((member) => (
-              <div 
+            {activeChat?.members?.filter(m => m.name?.toLowerCase().includes(memberSearch.toLowerCase())).map((member) => (
+              <div
                 key={member.id}
                 onClick={() => setSelectedMemberId(member.id)}
                 className={`flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition-all ${selectedMemberId === member.id ? 'bg-[#E7EBF4]' : 'hover:bg-slate-50'}`}
               >
-                <img src={member.avatar} className="w-10 h-10 rounded-full object-cover shadow-sm" alt="" />
+                <img src={member.avatar || 'https://ui-avatars.com/api/?name=' + member.name} className="w-10 h-10 rounded-full object-cover shadow-sm" alt="" />
                 <div className="min-w-0">
                   <h4 className="font-text text-slate-800 text-[13px] truncate capitalize">{member.name}</h4>
                   <p className="text-[10px] text-slate-400 truncate italic">Online</p>
@@ -86,25 +76,21 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         </aside>
       )}
 
-      {/* COLUMN 3: Main Chat Area */}
       <main className="flex-1 flex flex-col bg-[#F9FAFB] relative min-w-0">
         <header className="bg-white p-5 flex justify-between items-center border-b border-slate-100 z-10 shadow-sm">
           <div className="flex items-center gap-4">
-            <div className="relative">
-               <img src={activeMember?.avatar || activeChat?.avatar} className="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-sm" alt="" />
-               <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
-            </div>
+            <img src={activeChat?.avatar || 'https://ui-avatars.com/api/?name=Chat'} className="w-12 h-12 rounded-full object-cover border border-slate-100 shadow-sm" alt="" />
             <div>
-              <h2 className="text-[#143481] text-lg font-text tracking-tight capitalize">{activeMember?.name || activeChat?.name}</h2>
+              <h2 className="text-[#143481] text-lg font-text tracking-tight capitalize">{activeChat?.name || 'Select a chat'}</h2>
               <span className="text-green-500 text-[10px] font-text capitalize tracking-widest flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" /> Online
+                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" /> 
+                {activeChat?.type === 'individual' ? (activeChat?.phone || activeChat?.email || 'Online') : 'Online'}
               </span>
             </div>
           </div>
-          
-          {/* FIGMA ACCURATE SWITCH BUTTON */}
-          <button 
-            onClick={() => onSelect('toggle')} 
+
+          <button
+            onClick={() => onSelect('toggle')}
             className="flex items-center gap-3 bg-[#1B388A] text-white pl-4 pr-6 py-3 rounded-2xl transition-all shadow-md active:scale-95"
           >
             <ArrowLeftRight size={22} strokeWidth={2} />
@@ -112,17 +98,20 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           </button>
         </header>
 
-        {/* ... (Rest of component remains consistent) */}
-
         <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-slate-50/30">
-          {allMessages.map((msg) => (
-            <MessageCard 
-              key={msg.id} 
-              msg={msg} 
-              onReply={setReplyingTo} 
-              onReact={onReaction} 
+          {messages && messages.map((msg) => (
+            <MessageCard
+              key={msg.id}
+              msg={msg}
+              onReply={setReplyingTo}
+              onReact={onReaction}
             />
           ))}
+          {!messages?.length && (
+            <div className="flex items-center justify-center h-full text-slate-400">
+              No messages yet. Start the conversation!
+            </div>
+          )}
         </div>
 
         <footer className="p-6 pt-0 flex flex-col gap-3">
@@ -137,7 +126,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               <Paperclip size={24} className="rotate-45" />
             </button>
             <div className="flex-1 flex items-center bg-white border border-slate-200 rounded-[22px] px-5 shadow-sm focus-within:ring-4 ring-[#143481]/5 transition-all">
-              <input 
+              <input
                 className="w-full py-4 bg-transparent outline-none text-[14px] font-text text-slate-700"
                 placeholder="Type your message..."
                 value={inputText}
@@ -145,8 +134,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               />
             </div>
-            <button 
-              onClick={handleSend} 
+            <button
+              onClick={handleSend}
               className="bg-[#143481] text-white px-10 py-4 rounded-[22px] capitalize font-text text-xs tracking-widest shadow-xl hover:translate-y-[-2px] active:translate-y-[0px] transition-all"
             >
               send

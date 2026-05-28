@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
-import TaskDetailModal from './TaskDetailModal';
-import TaskFormModal, { TaskFormData } from './TaskFormModal';
-import DeleteConfirmDialog from './DeleteConfirmDialog';
-import ManagerSidebar from './ManagerSidebar';
-import ManagerDragDropBoard, { ExpertTask } from './ManagerDragDropBoard';
-import ManagerTasksTable from './ManagerTasksTable';
+import React, { useState, useEffect } from "react";
+import { Plus } from "lucide-react";
+import TaskDetailModal from "./TaskDetailModal";
+import TaskFormModal, { TaskFormData } from "./TaskFormModal";
+import DeleteConfirmDialog from "./DeleteConfirmDialog";
+import ManagerSidebar from "./ManagerSidebar";
+import ManagerDragDropBoard, { ExpertTask } from "./ManagerDragDropBoard";
+import ManagerTasksTable from "./ManagerTasksTable";
+import { tasksService, usersService } from "../../../api"; // Added usersService import
+import { Task } from "../../../api/types/task.types";
 
-interface Expert {
+export interface Expert {
   id: string;
   name: string;
   department: string;
@@ -17,65 +19,187 @@ interface Expert {
   totalTasks: number;
 }
 
-const experts: Expert[] = [
-  { id: '1', name: 'Eshetu Lema',    department: 'Research dep.', role: 'Expert', avatar: 'EL', tasksCompleted: 2, totalTasks: 3 },
-  { id: '2', name: 'Tesfaye Demeke', department: 'Research dep.', role: 'Expert', avatar: 'TD', tasksCompleted: 1, totalTasks: 3 },
-  { id: '3', name: 'Kibrom Daba',    department: 'Research dep.', role: 'Expert', avatar: 'KD', tasksCompleted: 3, totalTasks: 3 },
-];
+const mapPriorityToUi = (priority: any): "High" | "Medium" | "Low" => {
+  const priorityName =
+    typeof priority === "object" ? priority?.name || priority?.level : priority;
+  const lower = priorityName?.toLowerCase() || "medium";
+  if (lower === "critical" || lower === "high") return "High";
+  if (lower === "medium") return "Medium";
+  return "Low";
+};
 
-const initialExpertTasks: ExpertTask[] = [
-  { id: '1',  title: 'EIC Project phase II',        description: 'Build secure login, registration, and role-based access control.',   priority: 'High',   dueDate: '2026-05-10', status: 'Pending',     assignedExpert: 'Eshetu Lema'    },
-  { id: '2',  title: 'Database Design',              description: 'Create optimized database structure for users, tasks, and data.',     priority: 'Medium', dueDate: '2026-05-10', status: 'Completed',   assignedExpert: 'Eshetu Lema'    },
-  { id: '3',  title: 'Predictive Model Development', description: 'Build models to predict outcomes using historical data.',              priority: 'Low',    dueDate: '2026-05-10', status: 'Not Started', assignedExpert: 'Tesfaye Demeke' },
-  { id: '4',  title: 'NLP Processing Pipeline',      description: 'Develop text analysis system for classification and sentiment.',      priority: 'Low',    dueDate: '2026-05-10', status: 'Not Started', assignedExpert: 'Tesfaye Demeke' },
-  { id: '5',  title: 'Data Visualization Dashboard', description: 'Build interactive charts and dashboards for research insights.',      priority: 'Medium', dueDate: '2026-05-12', status: 'Pending',     assignedExpert: 'Tesfaye Demeke' },
-  { id: '6',  title: 'API Integration Module',       description: 'Connect third-party APIs for data ingestion and processing.',         priority: 'High',   dueDate: '2026-05-15', status: 'Not Started', assignedExpert: 'Kibrom Daba'    },
-  { id: '7',  title: 'Report Generation System',     description: 'Automate weekly and monthly reporting for research outcomes.',        priority: 'Low',    dueDate: '2026-05-18', status: 'Completed',   assignedExpert: 'Kibrom Daba'    },
-  { id: '8',  title: 'Research Paper Analysis',      description: 'Analyze research papers for insights and trends.',                    priority: 'Low',    dueDate: '2026-05-18', status: 'Not Started', assignedExpert: 'Kibrom Daba'    },
-  { id: '9',  title: 'Develop Paper Analysis',       description: 'Analyze research papers for insights and trends.',                    priority: 'Low',    dueDate: '2026-05-18', status: 'Completed',   assignedExpert: 'Kibrom Daba'    },
-  { id: '10', title: 'UI/UX Design Review',          description: 'Review and improve user interface design for better user experience.',priority: 'Medium', dueDate: '2026-05-14', status: 'Pending',     assignedExpert: 'Eshetu Lema'    },
-];
+const mapStatusToManagerView = (
+  status: string | undefined,
+): "Pending" | "Completed" | "Not Started" => {
+  const s = status?.toLowerCase() || "";
+  if (s === "in_progress" || s === "pending") return "Pending";
+  if (s === "completed") return "Completed";
+  return "Not Started";
+};
+
+const formatDate = (dateStr?: string): string => {
+  if (!dateStr) return "";
+  try {
+    const d = new Date(dateStr);
+    return d.toISOString().split("T")[0];
+  } catch {
+    return dateStr;
+  }
+};
 
 interface ManagerViewProps {
-  layoutMode: 'Table' | 'Grid-Board';
+  layoutMode: "Table" | "Grid-Board";
 }
 
 export default function ManagerView({ layoutMode }: ManagerViewProps) {
-  const [tasks, setTasks]                   = useState<ExpertTask[]>(initialExpertTasks);
+  const [tasks, setTasks] = useState<ExpertTask[]>([]);
+  const [experts, setExperts] = useState<Expert[]>([]); // Dynamic experts state replacement
+  const [fullTasks, setFullTasks] = useState<Record<string, Task>>({});
   const [selectedExpert, setSelectedExpert] = useState<Expert | null>(null);
-  const [selectedTask, setSelectedTask]     = useState<ExpertTask | null>(null);
-  const [taskToEdit, setTaskToEdit]         = useState<ExpertTask | null>(null);
-  const [taskToDelete, setTaskToDelete]     = useState<ExpertTask | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [taskToEdit, setTaskToEdit] = useState<ExpertTask | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<ExpertTask | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [sidebarSearch, setSidebarSearch]   = useState('');
-  const [sidebarFilter, setSidebarFilter]   = useState('All');
+  const [sidebarSearch, setSidebarSearch] = useState("");
+  const [sidebarFilter, setSidebarFilter] = useState("All");
 
-  /* Table-view pagination + search + filter */
-  const [taskSearch, setTaskSearch]               = useState('');
-  const [taskStatusFilter, setTaskStatusFilter]   = useState('All');
-  const [currentPage, setCurrentPage]             = useState(1);
-  const [flaggedIds, setFlaggedIds]               = useState<Set<string>>(new Set());
+  const [taskSearch, setTaskSearch] = useState("");
+  const [taskStatusFilter, setTaskStatusFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const tasksPerPage = 8;
 
-  const handleDelete = () => {
-    if (!taskToDelete) return;
-    setTasks((prev) => prev.filter((t) => t.id !== taskToDelete.id));
-    setTaskToDelete(null);
+  // Master Data Fetch Sync Engine
+  const fetchDashboardData = async () => {
+    try {
+      setIsLoading(true);
+      const [tasksRes, usersRes] = await Promise.all([
+        tasksService.getAll(),
+        usersService.getAll(),
+      ]);
+
+      // 1. Process tasks mapping cleanly
+      const apiTasks = tasksRes.map((t: Task) => {
+        const assignees = t.assignees || [];
+        const primaryAssignee =
+          assignees.length > 0
+            ? assignees[0].full_name
+            : (t.assigned_by?.full_name ?? "Unassigned");
+        return {
+          id: t.task_id,
+          title: t.title,
+          description: t.description || "",
+          priority: mapPriorityToUi(t.priority),
+          dueDate: formatDate(t.due_date),
+          status: mapStatusToManagerView(t.status),
+          assignedExpert: primaryAssignee,
+        } as ExpertTask;
+      });
+
+      // 2. Process experts mapping and parse aggregate real-time metrics
+      const mappedExperts: Expert[] = usersRes.map((user: any) => {
+        const expertTasks = apiTasks.filter(
+          (t) => t.assignedExpert === user.full_name,
+        );
+        return {
+          id: String(user.user_id),
+          name: user.full_name,
+          department: user.org_node?.node_name || "Research dep.",
+          role: user.role_name || "Expert",
+          avatar: user.full_name
+            ? user.full_name
+                .trim()
+                .split(/\s+/)
+                .map((n: string) => n[0])
+                .join("")
+                .toUpperCase()
+                .substring(0, 2)
+            : "EX",
+          tasksCompleted: expertTasks.filter((t) => t.status === "Completed")
+            .length,
+          totalTasks: expertTasks.length,
+        };
+      });
+
+      setTasks(apiTasks);
+      setExperts(mappedExperts);
+      setFullTasks(
+        tasksRes.reduce((acc: Record<string, Task>, t: Task) => {
+          acc[t.task_id] = t;
+          return acc;
+        }, {}),
+      );
+
+      // Keep active sidebar selections correctly linked across re-fetches
+      if (selectedExpert) {
+        const updatedSelected = mappedExperts.find(
+          (e) => e.id === selectedExpert.id,
+        );
+        setSelectedExpert(updatedSelected || null);
+      }
+    } catch (error) {
+      console.error("Failed to fetch real sync data dashboards:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSave = (data: TaskFormData) => {
-    if (data.id) {
-      setTasks((prev) => prev.map((t) => t.id === data.id ? { ...t, ...data } : t));
-    } else {
-      setTasks((prev) => [{
-        id: String(Date.now()),
-        title: data.title,
-        description: data.description,
-        priority: data.priority,
-        dueDate: data.dueDate,
-        status: 'Not Started',
-        assignedExpert: selectedExpert?.name ?? 'Unassigned',
-      }, ...prev]);
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const handleDelete = async () => {
+    if (!taskToDelete) return;
+    try {
+      // Opt-in optimization: Call backend endpoint then pull pristine fresh data state matrixes
+      // await tasksService.delete(taskToDelete.id);
+      setTasks((prev) => prev.filter((t) => t.id !== taskToDelete.id));
+      setTaskToDelete(null);
+      fetchDashboardData(); // Refreshes sidebar analytics metrics
+    } catch (err) {
+      console.error("Failed executing delete pipeline routing:", err);
+    }
+  };
+
+  const handleSave = async (data: TaskFormData) => {
+    try {
+      if (data.id) {
+        // Explicitly patch backend mutations using payload objects
+        // await tasksService.update(data.id, data);
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.id === data.id
+              ? {
+                  ...t,
+                  title: data.title,
+                  description: data.description,
+                  dueDate: data.dueDate,
+                  status: data.status,
+                  priority: t.priority,
+                }
+              : t,
+          ),
+        );
+      } else {
+        // Handle database generation inserts
+        // await tasksService.create(data);
+        setTasks((prev) => [
+          {
+            id: String(Date.now()),
+            title: data.title,
+            description: data.description,
+            priority: "Medium",
+            dueDate: data.dueDate,
+            status: "Not Started",
+            assignedExpert: selectedExpert?.name ?? "Unassigned",
+          },
+          ...prev,
+        ]);
+      }
+      fetchDashboardData(); // Keep counts aligned dynamically
+    } catch (error) {
+      console.error("Failed storing payload transaction changes:", error);
     }
   };
 
@@ -89,26 +213,30 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
       return next;
     });
 
-  /* Filter tasks by selected expert */
   const visibleTasks = selectedExpert
     ? tasks.filter((t) => t.assignedExpert === selectedExpert.name)
     : tasks;
 
-  /* Table-view filtering */
   const tableFilteredTasks = visibleTasks.filter((t) => {
     const matchSearch =
       t.title.toLowerCase().includes(taskSearch.toLowerCase()) ||
       t.description.toLowerCase().includes(taskSearch.toLowerCase());
-    const matchStatus = taskStatusFilter === 'All' || t.status === taskStatusFilter;
+    const matchStatus =
+      taskStatusFilter === "All" || t.status === taskStatusFilter;
     return matchSearch && matchStatus;
   });
+
   const totalPages = Math.ceil(tableFilteredTasks.length / tasksPerPage);
+
+  const getEditingTaskPriorityId = () => {
+    if (!taskToEdit) return "";
+    const rawTarget = fullTasks[taskToEdit.id];
+    return rawTarget?.priority_id || (rawTarget?.priority as any)?.id || "";
+  };
 
   return (
     <>
       <div className="flex gap-6 h-[calc(100vh-238px)]">
-
-        {/* ── Left Sidebar — Available Experts (always visible) ── */}
         <ManagerSidebar
           experts={experts}
           selectedExpert={selectedExpert}
@@ -119,19 +247,18 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
           onSidebarFilterChange={setSidebarFilter}
         />
 
-        {/* ── Right Panel ── */}
         <div className="flex-1 flex flex-col bg-white border shadow-sm rounded-xl overflow-hidden">
-
-          {/* Panel header */}
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
             <div>
               <h3 className="text-lg font-bold text-[#143481] font-title leading-tight">
-                {selectedExpert ? `${selectedExpert.name}'s Tasks` : 'All Tasks'}
+                {selectedExpert
+                  ? `${selectedExpert.name}'s Tasks`
+                  : "All Tasks"}
               </h3>
               <p className="text-xs text-gray-400 mt-0.5">
-                {layoutMode === 'Grid-Board'
-                  ? 'Drag cards between columns to update status'
-                  : 'Manage and track all assigned tasks'}
+                {layoutMode === "Grid-Board"
+                  ? "Drag cards between columns to update status"
+                  : "Manage and track all assigned tasks"}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -148,13 +275,20 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
             </div>
           </div>
 
-          {/* Panel body */}
           <div className="flex-1 overflow-hidden p-4">
-            {layoutMode === 'Grid-Board' ? (
-              /* ── Drag-and-drop board ── */
-              <ManagerDragDropBoard tasks={visibleTasks} onTasksChange={setTasks} />
+            {isLoading ? (
+              <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2">
+                <div className="w-6 h-6 border-2 border-[#143481] border-t-transparent animate-spin rounded-full" />
+                <span className="text-xs font-medium">
+                  Synchronizing application nodes...
+                </span>
+              </div>
+            ) : layoutMode === "Grid-Board" ? (
+              <ManagerDragDropBoard
+                tasks={visibleTasks}
+                onTasksChange={setTasks}
+              />
             ) : (
-              /* ── Table view ── */
               <ManagerTasksTable
                 tasks={tableFilteredTasks}
                 selectedExpert={selectedExpert}
@@ -164,10 +298,16 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
                 totalPages={totalPages}
                 tasksPerPage={tasksPerPage}
                 flaggedIds={flaggedIds}
-                onTaskSearchChange={(v) => { setTaskSearch(v); setCurrentPage(1); }}
-                onTaskStatusFilterChange={(v) => { setTaskStatusFilter(v); setCurrentPage(1); }}
+                onTaskSearchChange={(v) => {
+                  setTaskSearch(v);
+                  setCurrentPage(1);
+                }}
+                onTaskStatusFilterChange={(v) => {
+                  setTaskStatusFilter(v);
+                  setCurrentPage(1);
+                }}
                 onPageChange={setCurrentPage}
-                onTaskView={setSelectedTask}
+                onTaskView={(taskId) => setSelectedTaskId(taskId)}
                 onTaskEdit={setTaskToEdit}
                 onTaskDelete={setTaskToDelete}
                 onToggleFlag={toggleFlag}
@@ -178,27 +318,57 @@ export default function ManagerView({ layoutMode }: ManagerViewProps) {
         </div>
       </div>
 
-      {/* Modals */}
       <TaskDetailModal
-        task={selectedTask}
-        onClose={() => setSelectedTask(null)}
-        onEdit={(task) => { setSelectedTask(null); setTaskToEdit(task as unknown as ExpertTask); }}
+        task={selectedTaskId ? fullTasks[selectedTaskId] || null : null}
+        onClose={() => setSelectedTaskId(null)}
+        onEdit={(task) => {
+          setSelectedTaskId(null);
+          setTaskToEdit({
+            id: task.task_id,
+            title: task.title,
+            priority: mapPriorityToUi(task.priority),
+            dueDate: formatDate(task.due_date),
+            description: task.description || "",
+            status: mapStatusToManagerView(task.status),
+            assignedExpert:
+              task.assignees?.[0]?.full_name ??
+              task.assigned_by?.full_name ??
+              "Unassigned",
+          });
+        }}
       />
 
       <TaskFormModal
         isOpen={showCreateForm || taskToEdit !== null}
-        task={taskToEdit ? {
-          id: taskToEdit.id, title: taskToEdit.title, priority: taskToEdit.priority,
-          startDate: '02/24/2024', dueDate: taskToEdit.dueDate,
-          description: taskToEdit.description, status: taskToEdit.status,
-        } : null}
-        onClose={() => { setShowCreateForm(false); setTaskToEdit(null); }}
+        task={
+          taskToEdit
+            ? {
+                id: taskToEdit.id,
+                title: taskToEdit.title,
+                priorityId: getEditingTaskPriorityId(),
+                startDate:
+                  formatDate(fullTasks[taskToEdit.id]?.start_date) ||
+                  "2026-05-26",
+                dueDate: taskToEdit.dueDate,
+                description: taskToEdit.description,
+                status: taskToEdit.status,
+                assigneeIds:
+                  fullTasks[taskToEdit.id]?.assignees?.map(
+                    (a: any) => a.user_id,
+                  ) || [],
+              }
+            : null
+        }
+        onClose={() => {
+          setShowCreateForm(false);
+          setTaskToEdit(null);
+        }}
         onSave={handleSave}
       />
 
       <DeleteConfirmDialog
         isOpen={taskToDelete !== null}
-        taskTitle={taskToDelete?.title ?? ''}
+        taskTitle={taskToDelete?.title ?? ""}
         onCancel={() => setTaskToDelete(null)}
         onConfirm={handleDelete}
       />

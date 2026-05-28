@@ -1,4 +1,5 @@
 import { Contact } from '../../types/chattypes';
+import { BackendUser } from '../../api/types/user.types';
 
 export const AVAILABLE_ROLES = [
   'Director',
@@ -17,21 +18,40 @@ export interface UserRecord extends Contact {
   userType?: string;
   department?: string;
   email?: string;
+  lastLogin?: string | null;
 }
 
+export const transformBackendUser = (backendUser: BackendUser): UserRecord => ({
+  id: backendUser.user_id,
+  name: backendUser.full_name,
+  type: 'individual',
+  role: backendUser.assigned_roles[0]?.role.role_name || 'User',
+  email: backendUser.email,
+  phone: backendUser.phone || '',
+  avatar: backendUser.profile_pic_url || `https://i.pravatar.cc/150?u=${backendUser.user_id}`,
+  department: backendUser.org_node?.node_name,
+  assignedRoles: backendUser.assigned_roles.map(ar => ar.role.role_name),
+  permissions: [],
+  status: backendUser.is_active ? 'Active' : 'Inactive',
+  lastLogin: backendUser.last_login,
+});
+
+export const mockUsers: UserRecord[] = [];
+
+// Mock data for backward compatibility
 export const USER_DATA: UserRecord[] = [
   {
     id: 'u1',
     name: 'Solomon Abebe',
     type: 'individual',
     role: 'Director',
-    email: 'SolomonAbebe.aii@gov.et', // Updated to match Figma reference
+    email: 'SolomonAbebe.aii@gov.et',
     phone: '+251-911-223-344',
     avatar: 'https://i.pravatar.cc/150?u=solomon',
     department: 'Research dep.',
     assignedRoles: ['Director'],
     permissions: ['Create', 'Edit', 'Delete'],
-    status: 'Active'
+    status: 'Active',
   },
   {
     id: 'u2',
@@ -44,7 +64,7 @@ export const USER_DATA: UserRecord[] = [
     department: 'Innovation dep.',
     assignedRoles: ['Expert'],
     permissions: ['Create', 'Edit'],
-    status: 'Active'
+    status: 'Active',
   },
   {
     id: 'u3',
@@ -57,7 +77,7 @@ export const USER_DATA: UserRecord[] = [
     department: 'Research dep.',
     assignedRoles: ['Expert'],
     permissions: ['Create'],
-    status: 'Active'
+    status: 'Active',
   },
   {
     id: 'u4',
@@ -70,7 +90,7 @@ export const USER_DATA: UserRecord[] = [
     department: 'Development dep.',
     assignedRoles: ['Expert', 'Frontend Developer'],
     permissions: ['Create', 'Edit'],
-    status: 'Pending'
+    status: 'Pending',
   },
   {
     id: 'u5',
@@ -83,18 +103,13 @@ export const USER_DATA: UserRecord[] = [
     department: 'UI/UX Team',
     assignedRoles: ['Designer'],
     permissions: ['Create', 'Edit'],
-    status: 'Inactive'
-  }
+    status: 'Inactive',
+  },
 ];
 
-// Map USER_DATA to mockUsers to fix the import error in index.tsx
-export const mockUsers = USER_DATA; 
+export const EXPERTS_ONLY = USER_DATA.filter((user) => user.role === 'Expert');
 
-// Filters and Helpers
-export const EXPERTS_ONLY = USER_DATA.filter(user => user.role === 'Expert');
+export const findUserByEmail = (email: string) =>
+  USER_DATA.find((user) => user.email?.toLowerCase() === email.toLowerCase());
 
-export const findUserByEmail = (email: string) => 
-  USER_DATA.find(user => user.email?.toLowerCase() === email.toLowerCase());
-
-export const findUserById = (id: string) => 
-  USER_DATA.find(user => user.id === id);
+export const findUserById = (id: string) => USER_DATA.find((user) => user.id === id);

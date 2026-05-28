@@ -1,11 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Search, ChevronDown } from 'lucide-react';
 import MyNoticeCard from './MyNoticeCard';
 import CreateNoticeForm from './CreateNoticeForm';
 import ActiveAnnouncementsPanel from './ActiveAnnouncementsPanel';
-import { myNotices } from '../_data/notices';
+import { myNotices, transformNoticeToMyNotice } from '../_data/notices';
+import { noticesService } from '../../../api/services/notices.service';
+import { organizationService } from '../../../api/services/organization.service';
+import type { BackendCategory } from '../../../api/services/notices.service';
+import type { OrganizationNode } from '../../../api/types/organization.types';
 
 const SORT_OPTIONS = ['Newest', 'Oldest', 'A → Z', 'Z → A'];
+
+const flattenOrgNodes = (nodes: OrganizationNode[]): OrganizationNode[] => {
+  if (!Array.isArray(nodes)) return [];
+  return nodes.reduce((acc, node) => {
+    acc.push(node);
+    if (node.children && node.children.length > 0) {
+      acc.push(...flattenOrgNodes(node.children));
+    }
+    return acc;
+  }, [] as OrganizationNode[]);
+};
 
 /* Notice list icon */
 function NoticeListIcon() {
@@ -24,11 +39,44 @@ export default function ExpertView() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('Newest');
   const [sortOpen, setSortOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [orgOpen, setOrgOpen] = useState(false);
+  const [notices, setNotices] = useState(myNotices);
+  const [categories, setCategories] = useState<BackendCategory[]>([]);
+  const [orgNodes, setOrgNodes] = useState<OrganizationNode[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedOrgNodeId, setSelectedOrgNodeId] = useState<string | null>(null);
 
-  const filtered = myNotices.filter((n) =>
-    n.title.toLowerCase().includes(search.toLowerCase()) ||
-    n.description.toLowerCase().includes(search.toLowerCase()),
-  );
+  const fetchData = async () => {
+    try {
+      const [noticesResponse, categoriesResponse, orgNodesResponse] = await Promise.all([
+        noticesService.getAll(),
+        noticesService.getCategories(),
+        organizationService.getAllNodes(),
+      ]);
+      const transformed = noticesResponse.map(transformNoticeToMyNotice);
+      setNotices(transformed);
+      setCategories(categoriesResponse);
+      setOrgNodes(orgNodesResponse);
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const flatOrgNodes = useMemo(() => flattenOrgNodes(orgNodes), [orgNodes]);
+
+  const filtered = notices.filter((n) => {
+    const matchesSearch = n.title.toLowerCase().includes(search.toLowerCase()) ||
+      n.description.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = !selectedCategoryId || n.categoryId === selectedCategoryId;
+    const matchesOrg = !selectedOrgNodeId || 
+      n.targets?.some(target => target.org_node_id === selectedOrgNodeId) || false;
+    return matchesSearch && matchesCategory && matchesOrg;
+  });
 
   return (
     <div className="flex gap-6 h-full min-h-[calc(100vh-330px)]">
@@ -38,8 +86,9 @@ export default function ExpertView() {
           /* ── Create form (replaces list) ── */
           <CreateNoticeForm
             onClose={() => setShowCreateForm(false)}
-            onSubmit={() => setShowCreateForm(false)}
-            onDraft={() => setShowCreateForm(false)}
+            onSuccess={() => {
+              fetchData();
+            }}
           />
         ) : (
           <>
@@ -95,9 +144,87 @@ export default function ExpertView() {
                           className={`w-full text-left px-4 py-2 text-sm transition-colors ${sort === opt
                             ? 'bg-[#143481]/10 text-[#143481] font-semibold'
                             : 'text-gray-600 hover:bg-gray-50'
-                            }`}
+                          }`}
                         >
                           {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Category filter dropdown */}
+                <div className="relative flex-none ml-3">
+                  <button
+                    onClick={() => setCategoryOpen((v) => !v)}
+                    className="flex items-center gap-2 px-5 py-2 bg-[#143481] text-white text-sm font-semibold rounded-xl hover:bg-[#1a42a8] transition-colors shadow-sm"
+                  >
+                    {selectedCategoryId ? categories.find(c => c.category_id === selectedCategoryId)?.category_name || 'All Categories' : 'All Categories'}
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-200 ${categoryOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {categoryOpen && (
+                    <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
+                      <button
+                        onClick={() => { setSelectedCategoryId(null); setCategoryOpen(false); }}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${!selectedCategoryId
+                          ? 'bg-[#143481]/10 text-[#143481] font-semibold'
+                          : 'text-gray-600 hover:bg-gray-50'
+                        }`}
+                      >
+                        All Categories
+                      </button>
+                      {categories.map((category) => (
+                        <button
+                          key={category.category_id}
+                          onClick={() => { setSelectedCategoryId(category.category_id); setCategoryOpen(false); }}
+                          className={`w-full text-left px-4 py-2 text-sm transition-colors ${selectedCategoryId === category.category_id
+                            ? 'bg-[#143481]/10 text-[#143481] font-semibold'
+                            : 'text-gray-600 hover:bg-gray-50'
+                          }`}
+                        >
+                          {category.category_name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Organization filter dropdown */}
+                <div className="relative flex-none ml-3">
+                  <button
+                    onClick={() => setOrgOpen((v) => !v)}
+                    className="flex items-center gap-2 px-5 py-2 bg-[#143481] text-white text-sm font-semibold rounded-xl hover:bg-[#1a42a8] transition-colors shadow-sm"
+                  >
+                    {selectedOrgNodeId ? orgNodes.find(n => n.org_node_id === selectedOrgNodeId)?.node_name || 'All Organizations' : 'All Organizations'}
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-200 ${orgOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {orgOpen && (
+                    <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
+                      <button
+                        onClick={() => { setSelectedOrgNodeId(null); setOrgOpen(false); }}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${!selectedOrgNodeId
+                          ? 'bg-[#143481]/10 text-[#143481] font-semibold'
+                          : 'text-gray-600 hover:bg-gray-50'
+                        }`}
+                      >
+                        All Organizations
+                      </button>
+                      {flatOrgNodes.map((node) => (
+                        <button
+                          key={node.org_node_id}
+                          onClick={() => { setSelectedOrgNodeId(node.org_node_id); setOrgOpen(false); }}
+                          className={`w-full text-left px-4 py-2 text-sm transition-colors ${selectedOrgNodeId === node.org_node_id
+                            ? 'bg-[#143481]/10 text-[#143481] font-semibold'
+                            : 'text-gray-600 hover:bg-gray-50'
+                          }`}
+                        >
+                          {node.node_name}
                         </button>
                       ))}
                     </div>
