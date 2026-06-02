@@ -24,6 +24,7 @@ const CommunicationView: React.FC = () => {
     addReaction,
     loadConversations,
     contacts,
+    startConversation,
     chatWithUser,
     existingDirectMessageUserIds,
   } = useChat([]);
@@ -46,10 +47,18 @@ const CommunicationView: React.FC = () => {
     loadUsers();
   }, []);
 
-  const handleCreateOrUpdateGroup = useCallback((groupData: any) => {
+  const handleCreateGroup = useCallback(async (groupData: any) => {
+    const participantIds = groupData.members.map((m: any) => m.id);
+    await startConversation(participantIds, groupData.name);
+    setIsCreateModalOpen(false);
+  }, [startConversation]);
+
+  const handleUpdateGroup = useCallback((groupData: any) => {
     loadConversations();
     setIsCreateModalOpen(false);
   }, [loadConversations]);
+
+  const handleCreateOrUpdateGroup = editingGroup ? handleUpdateGroup : handleCreateGroup;
 
   return (
     <div className="h-screen w-full bg-[#F8F9FB] flex font-jost overflow-hidden">
@@ -108,7 +117,14 @@ const CommunicationView: React.FC = () => {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         initialData={editingGroup as any}
-        contacts={USER_DATA as any}
+        contacts={availableUsers.map(u => ({
+          id: u.user_id,
+          name: u.full_name,
+          type: 'individual',
+          avatar: u.profile_pic_url,
+          phone: u.phone,
+          department: u.org_node?.node_name,
+        })) as any}
         onCreate={handleCreateOrUpdateGroup}
       />
 
